@@ -8,9 +8,9 @@ import { buildThirdPartyNotices } from './generateThirdPartyNotices.mjs';
 
 test('actual worker activation deletes owned legacy caches and preserves sibling app data', async () => {
   const handlers = new Map();
-  const current = 'taipei-dashboard-v45-on-demand-land';
+  const current = 'taipei-dashboard-v46-construction-permits';
   const siblings = ['portfolio-v3', 'taipei-safety-map-v22', 'taipei-friendly-food-map-v12', 'taipei-dashboardish-user-cache'];
-  const storage = new Map([current, 'taipei-dashboard-v1', 'taipei-dashboard-v43-civic-explorer-maintenance', ...siblings].map(name => [name, `retained:${name}`]));
+  const storage = new Map([current, 'taipei-dashboard-v45-on-demand-land', 'taipei-dashboard-v1', 'taipei-dashboard-v43-civic-explorer-maintenance', ...siblings].map(name => [name, `retained:${name}`]));
   const events = [];
   runInNewContext(await readFile('public/sw.js', 'utf8'), {
     self: { addEventListener: (name, handler) => handlers.set(name, handler), clients: { claim: () => { events.push('claim'); } } },
@@ -22,7 +22,7 @@ test('actual worker activation deletes owned legacy caches and preserves sibling
   await lifetime;
   assert.deepEqual([...storage.keys()], [current, ...siblings]);
   for (const name of siblings) assert.equal(storage.get(name), `retained:${name}`);
-  assert.deepEqual(events, ['taipei-dashboard-v1', 'taipei-dashboard-v43-civic-explorer-maintenance', 'claim']);
+  assert.deepEqual(events, ['taipei-dashboard-v45-on-demand-land', 'taipei-dashboard-v1', 'taipei-dashboard-v43-civic-explorer-maintenance', 'claim']);
 });
 
 test('published notices preserve every locked installed runtime license text plus copied attribution', async () => {

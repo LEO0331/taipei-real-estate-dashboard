@@ -13,7 +13,9 @@ const date = (value: unknown) => typeof value === 'string' && Number.isFinite(Da
 /** Read the live application's literal loader targets instead of maintaining a second catalogue. */
 export function requiredJsonPaths(source: string): string[] {
   const ast = ts.createSourceFile('App.tsx', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
-  const paths = new Set(['conversion-report.json', 'urban-renewal-decision/snapshot.json']);
+  // Lazy modules fetch outside App.tsx; keep their required release inputs explicit.
+  const paths = new Set(['conversion-report.json', 'urban-renewal-decision/snapshot.json',
+    'construction-permits/records.json', 'construction-permits/summary.json', 'construction-permits/metadata.json']);
   function visit(node: ts.Node) {
     if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === 'loadJson' && node.arguments[0] && ts.isStringLiteral(node.arguments[0])) paths.add(node.arguments[0].text);
     ts.forEachChild(node, visit);
@@ -72,6 +74,13 @@ export async function buildReleaseManifest(options: { root?: string; dataDirecto
   }
   const required = requiredJsonPaths(await readFile(join(root, 'src/App.tsx'), 'utf8'));
   for (const path of required) if (!values.has(safeDataPath(path))) throw new Error(`Missing application data: ${path}`);
+  const constructionRecords = values.get('construction-permits/records.json');
+  const constructionSummary = values.get('construction-permits/summary.json');
+  const constructionMetadata = values.get('construction-permits/metadata.json');
+  if (!Array.isArray(constructionRecords) || !constructionRecords.length || !object(constructionSummary) || !object(constructionMetadata) ||
+    constructionSummary.totalRecords !== constructionRecords.length || constructionMetadata.recordCount !== constructionRecords.length) {
+    throw new Error('Inconsistent construction-permit release counts');
+  }
   const conversion = validateConversionReport(values.get('conversion-report.json'));
   const snapshot = values.get('urban-renewal-decision/snapshot.json');
   if (!object(snapshot) || typeof snapshot.snapshotId !== 'string' || !snapshot.snapshotId || !date(snapshot.analysisAsOf) || !date(snapshot.generatedAt) || !object(snapshot.renewalUnits)) throw new Error('Invalid Urban Renewal snapshot identity');

@@ -1,5 +1,8 @@
-const CACHE = 'taipei-dashboard-v45-on-demand-land';
+const CACHE = 'taipei-dashboard-v46-construction-permits';
 const ASSETS = [
+  './data/construction-permits/metadata.json',
+  './data/construction-permits/summary.json',
+  './data/construction-permits/records.json',
   './THIRD_PARTY_NOTICES.txt',
   './data/urban-renewal-decision/snapshot.json',
   './',

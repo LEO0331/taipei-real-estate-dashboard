@@ -309,7 +309,18 @@
         "feat-029"
       ],
       "status": "complete",
-      "evidence": "2026-12-02: official bytes acquired2026-12-01; monthly housing prices advanced2026-02→2026-08 (676 rows/+24,169months,4categories); quarterly price/rent/office advanced2026-Q1→Q2 (896/+16,96/+3,98/+2). Zero historical revisions or missing observations. Original CSV/hash/provenance retained in data/raw/<index>; quarterly-approved.json pins Q2 hashes; public/data records, summaries, latest/category-series/overview updated. Strict reviewed two-line office footer handling rejects unknown/populated/misplaced footer rows. Actual monthly summary preserves unrelated overview fields. Targeted43tests plus2focused regressions and TypeScript/Vite build passed. Source URLs/hashes/resource dates/paths/coverage/derived-metric policy in docs/quarterly-data-updates.md. Quarterly market unchanged2025-Q2. Parent final integration/hosted checks separate; no deploy claim."
+      "evidence": "2026-12-02: official bytes acquired2026-12-01; monthly housing prices advanced2026-02→2026-08 (676 rows/+24,169months,4categories); quarterly price/rent/office advanced2026-Q1→Q2 (896/+16,96/+3,98/+2). Zero historical revisions or missing observations. Original CSV/hash/provenance retained in data/raw/<index>; quarterly-approved.json pins Q2 hashes; public/data records, summaries, latest/category-series/overview updated. Strict reviewed two-line office footer handling rejects unknown/populated/misplaced footer rows. Actual monthly summary preserves unrelated overview fields. Targeted43tests plus2focused regressions and TypeScript/Vite build passed. Source URLs/hashes/resource dates/paths/coverage/derived-metric policy in docs/quarterly-data-updates.md. Quarterly market unchanged2025-Q2. Parent final integration/hosted checks separate; no deploy claim. Parent final verification2026-12-02:100tests/build/release751JSON/source audits;79focused browser checks include all4refreshed index views in both languages at320/390/1440;existing47browser passed. Commit9ed389b."
+    },
+    {
+      "id": "feat-031",
+      "name": "Reviewed 2026 construction-permit activity",
+      "description": "Static bilingual construction-permit activity from the audited current-year Taipei XML, with raw provenance, coverage, filters and conservative metrics.",
+      "dependencies": [
+        "feat-030",
+        "feat-007"
+      ],
+      "status": "complete",
+      "evidence": "2026-12-02: Official dataset https://data.taipei/dataset/detail?id=d8834353-ff8e-4a6c-9730-a4d3541f2669 resource43624c8e retained at data/raw/construction-permits/{source.xml,catalogue.html,provenance.json}; generated public/data/construction-permits/{records,summary,metadata}.json. SHA2565e6c0282c03ddd6e0b2cdf526fdd074759a50b02a92802dffde437264af30068;2302150bytes;128unique permits,12districts,2026-01-06–2026-10-27;resource2026-11-18/retrieval2026-12-02 separate.119new/7extension/2repair;5872source households(mixed uses),93086.71sqm footprint(not floor area);known-only sums/missing counters,no geometry/ownership/start/completion inference. No sibling dataset-ID match. Bilingual lazy view,scope-consistent filters/metrics/charts/raw details/pagination/protected CSV,metadata coverage,navigation48targets,PWA46,aggregate commands,release-required inputs,README variants aligned.100tests/build/source audits/release751JSON4existingwarnings passed;existing47browser and focused79browser checks passed(en/zh320/390/1440,indices,keyboard/CSV/empty/retry/pagination/44px/offline). Screenshots visually checked. Source/parser drift fails closed;partial current-year edition and no hosted acceptance. See docs/construction-permits.md and progress.md."
     }
   ]
 }
