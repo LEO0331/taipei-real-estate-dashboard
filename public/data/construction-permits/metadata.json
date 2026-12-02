@@ -1,0 +1,18 @@
+{
+  "title": "臺北市115年度建造執照摘要",
+  "datasetId": "d8834353-ff8e-4a6c-9730-a4d3541f2669",
+  "resourceId": "43624c8e-c768-4b3c-93c4-595f5af7a9cb",
+  "sourceUrl": "https://data.taipei/dataset/detail?id=d8834353-ff8e-4a6c-9730-a4d3541f2669",
+  "resourceUrl": "https://data.taipei/api/frontstage/tpeod/dataset/resource.download?rid=43624c8e-c768-4b3c-93c4-595f5af7a9cb",
+  "sourceAgency": "都發局建管處",
+  "resourceUpdatedAt": "2026-11-18 10:26:18",
+  "metadataUpdatedAt": "2026-11-18 10:26:55",
+  "sha256": "5e6c0282c03ddd6e0b2cdf526fdd074759a50b02a92802dffde437264af30068",
+  "rawPath": "data/raw/construction-permits/source.xml",
+  "rawBytes": 2302150,
+  "recordCount": 128,
+  "coverageStart": "2026-01-06",
+  "coverageEnd": "2026-10-27",
+  "retrievedAt": "2026-12-02T00:23:00.848Z",
+  "catalogueSha256": "fe49fff7e2775e0d287aad3ad9eddeb70dd9293ec114b3e633bc83d00213e90f"
+}

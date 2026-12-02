@@ -1,0 +1,22 @@
+{
+  "dataset": "commercial-office-rent-index",
+  "datasetUrl": "https://data.taipei/dataset/detail?id=8a3d1df7-9169-4dd0-ae0a-949d970e9bb3",
+  "sourceUrl": "https://data.taipei/api/frontstage/tpeod/dataset/resource.download?rid=09a26c4b-9b6b-49e1-9a5d-9d39b1d5e3d1",
+  "officialTitle": "下載檔案臺北市商辦租金指數",
+  "sha256": "1d9ee55155c03ebda553483ff5f3ad79dd5e9d43d5d11e136908783ddec06cba",
+  "bytes": 3800,
+  "retrievedAt": "2026-12-01T09:30:39.586Z",
+  "catalogueDates": [
+    "2026-11-12 09:48:23",
+    "2026-11-12 09:48:53",
+    "2026-11-13 09:40:30"
+  ],
+  "coverageThrough": "2026-Q2",
+  "observationCount": 98,
+  "historicalRevisions": 0,
+  "sourceCsvRows": 100,
+  "excludedFooterRows": [
+    "單位:指數",
+    "資料來源：臺北市政府地政局"
+  ]
+}

@@ -19,6 +19,9 @@ async function fixture(t: { after: (fn: () => Promise<void>) => void }) {
   }
   await put('src/App.tsx', "loadJson<Fixture[]>('real-price-records.json');");
   await put('public/data/real-price-records.json', [{ id: 'fixture' }]);
+  await put('public/data/construction-permits/records.json', [{ id: 'construction-fixture' }]);
+  await put('public/data/construction-permits/summary.json', { totalRecords: 1 });
+  await put('public/data/construction-permits/metadata.json', { recordCount: 1 });
   await put('public/data/conversion-report.json', report());
   await put('public/data/urban-renewal-decision/snapshot.json', { snapshotId: 'ure-fixture', analysisAsOf: '2026-10-19', generatedAt: '2026-10-19T00:00:00.000Z', renewalUnits: {} });
   for (const source of retainedSources) await put(source.path, source.requiredHeaders.join(',') + '\n' + source.requiredHeaders.map(() => '1').join(',') + '\n');
@@ -108,5 +111,23 @@ test('release gate validates dynamic permit chunk paths/counts and requires an e
   await put('public/data/building-use-permits/chunks/one.json', [{ id: 1 }]);
   await assert.rejects(buildReleaseManifest({ root, codeSha }), /inconsistent permit chunk/);
   await assert.rejects(buildReleaseManifest({ root, codeSha: 'main' }), /exact 40-character/);
-  assert.deepEqual(requiredJsonPaths("loadJson<T>('one.json'); loadJson<T>(dynamic);"), ['conversion-report.json', 'one.json', 'urban-renewal-decision/snapshot.json']);
+  assert.deepEqual(requiredJsonPaths("loadJson<T>('one.json'); loadJson<T>(dynamic);"), [
+    'construction-permits/metadata.json', 'construction-permits/records.json', 'construction-permits/summary.json',
+    'conversion-report.json', 'one.json', 'urban-renewal-decision/snapshot.json']);
+});
+
+test('release requires lazy construction inputs and consistent record counts', async t => {
+  const { root, put } = await fixture(t);
+  await writeReleaseManifest({ root, codeSha });
+  const before = await readFile(join(root, 'public/release-manifest.json'), 'utf8');
+  for (const name of ['records', 'summary', 'metadata']) {
+    const path = `public/data/construction-permits/${name}.json`;
+    const original = await readFile(join(root, path), 'utf8');
+    await rm(join(root, path));
+    await assert.rejects(writeReleaseManifest({ root, codeSha }), /Missing application data: construction-permits/);
+    await put(path, original);
+  }
+  await put('public/data/construction-permits/metadata.json', { recordCount: 2 });
+  await assert.rejects(writeReleaseManifest({ root, codeSha }), /Inconsistent construction-permit release counts/);
+  assert.equal(await readFile(join(root, 'public/release-manifest.json'), 'utf8'), before);
 });

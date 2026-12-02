@@ -22,6 +22,7 @@ import { CadastralCleanupLandAuctionResults } from './CadastralCleanupLandAuctio
 import { DataFreshness } from './DataFreshness';
 const UrbanRenewalDecisionPanel = lazy(() => import('./UrbanRenewalDecisionPanel'));
 const CivicExplorer = lazy(() => import('./CivicExplorer'));
+const ConstructionPermits = lazy(() => import('./ConstructionPermits'));
 import { UrbanRenewalRegulations } from './UrbanRenewalRegulations';
 import { MunicipalPropertyPortfolio } from './MunicipalPropertyPortfolio';
 import { CivilEngineeringPriceIndex } from './CivilEngineeringPriceIndex';
@@ -1684,6 +1685,7 @@ const dashboardModules: DashboardModule[] = [
   { tab: 5, category: 'market', label: { zh: '\u884c\u653f\u5340\u6bd4\u8f03', en: 'District Comparison' }, keywords: ['district', 'comparison'] },
   { tab: 6, category: 'market', label: { zh: '\u6bcf\u5b63\u52d5\u614b', en: 'Quarterly Analysis' }, keywords: ['transactions', 'quarterly'] },
   { tab: 7, category: 'land', label: { zh: '\u4f7f\u7528\u57f7\u7167', en: 'Use Permits' }, keywords: ['building', 'permit'] },
+  { tab: 47, category: 'land', label: { zh: '建造執照', en: 'Construction Permits' }, keywords: ['construction', 'building permit', 'development activity', '建造執照', '建照'] },
   { tab: 8, category: 'land', label: { zh: '\u571f\u5730\u73fe\u503c', en: 'Land Value' }, keywords: ['land', 'assessed value'] },
   { tab: 9, category: 'land', label: { zh: '\u571f\u5730\u4f7f\u7528\u7ba1\u5236', en: 'Land Use Control' }, keywords: ['zoning', 'control'] },
   { tab: 10, category: 'land', label: { zh: '\u5730\u50f9\u7a05\u7d1a\u8ddd', en: 'Land Value Tax' }, keywords: ['tax', 'bracket'] },
@@ -1936,14 +1938,15 @@ export default function App() {
     <nav className="tabs" aria-label="Cadastral cleanup land auction results"><button className={tab === 38 ? 'active' : ''} onClick={() => setTab(38)}>{language === 'zh' ? '地籍清理公告開標結果土地清冊' : 'Cadastral Cleanup Land Auction Results'}</button></nav>
     <nav className="tabs" aria-label="Data freshness"><button className={tab === 39 ? 'active' : ''} onClick={() => setTab(39)}>{language === 'zh' ? '資料狀態與更新期間' : 'Data Status & Coverage'}</button></nav>
     <main ref={dashboardMainRef} tabIndex={-1}>
+      {tab === 47 && <Suspense fallback={<p className="status" role="status">{t.loading}</p>}><ConstructionPermits language={language} /></Suspense>}
       {tab === 46 && <Suspense fallback={<p className="status">{t.loading}</p>}><UrbanRenewalDecisionPanel language={language} /></Suspense>}
       {tab === 23 && (publicLand?.status === 'ready'
         ? <MunicipalPublicLandInventory records={publicLand.records} language={language} />
         : publicLand?.status === 'failed'
           ? <div className="status"><p role="alert">{t.loadError}</p><button type="button" onClick={() => setPublicLand(undefined)}>{language === 'zh' ? '重試' : 'Retry'}</button></div>
           : <p className="status" role="status">{t.loading}</p>)}
-      {tab !== 23 && error && <p className="status">{t.loadError}</p>}
-      {tab !== 23 && !data && !error && <p className="status">{t.loading}</p>}
+      {tab !== 23 && tab !== 47 && error && <p className="status">{t.loadError}</p>}
+      {tab !== 23 && tab !== 47 && !data && !error && <p className="status">{t.loading}</p>}
       {data && <>
         {tab === 0 && <MarketOverview data={data} language={language} />}
         {tab === 1 && <ResidentialPriceMonthlyIndex data={data} language={language} />}

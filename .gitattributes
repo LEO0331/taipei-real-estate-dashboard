@@ -7,6 +7,11 @@ data/raw/residential-price-quarterly-index/*.csv -text
 data/raw/residential-rent-index/*.csv -text
 data/raw/commercial-office-rent-index/*.csv -text
 data/raw/quarterly-market-analysis/*.csv -text
+# Reviewed monthly-price downloads retain their original hashed bytes.
+data/raw/residential-price-monthly-index/*.csv -text
+data/raw/residential-price-monthly-index/*.html -text -diff
+data/raw/construction-permits/*.xml -text -diff
+data/raw/construction-permits/*.html -text -diff
 # Retained official rental source bytes are pinned by provenance SHA256.
 data/raw/rental-housing-service-businesses/*.csv -text -diff
 data/raw/rental-housing-service-businesses/*.html -text -diff

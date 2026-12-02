@@ -17,6 +17,33 @@ flowchart TD
   K --> L[Deploy committed approved JSON; release validation gate]
 ```
 
+
+## Reviewed refresh on 2026-12-02
+
+Official catalogue and original CSV acquisition occurred on 2026-12-01; reviewed import and verification completed on 2026-12-02 (Taipei client dates). Publication is separate from this local source review.
+
+| Dataset | Coverage and observations | Added | Resource update |
+|---|---|---:|---|
+| [Monthly housing price](https://data.taipei/dataset/detail?id=ce4ea2c6-6334-44f8-945a-5705492b187d) | 2012-08–2026-08; 676 observations, 169 months, four categories | 24 | 2026-11-27 14:09:02 |
+| [Quarterly housing price](https://data.taipei/dataset/detail?id=954911b5-896d-4ae1-9ebe-87c4ba8a191e) | 2012-Q3–2026-Q2; 896 observations, 16 categories | 16 | 2026-11-12 09:30:46 |
+| [Residential rent](https://data.taipei/dataset/detail?id=029c6d0d-c880-4de7-b2fb-9e56669a6f20) | 2018-Q3–2026-Q2; 96 observations, three categories | 3 | 2026-11-12 09:44:33 |
+| [Office rent](https://data.taipei/dataset/detail?id=8a3d1df7-9169-4dd0-ae0a-949d970e9bb3) | 2014-Q2–2026-Q2; 98 observations, two categories | 2 | 2026-11-12 09:48:23 |
+
+The monthly source is Big5/CP950, quarterly prices Big5/CP950, residential rent UTF-8 with BOM, and office rent UTF-8 with BOM. The office CSV contains 100 parsed source rows: 98 observations plus the exact final blank-cell footer pair “單位:指數” and “資料來源：臺北市政府地政局”. The validator recognizes only that pair in that trailing position with all other cells empty; unknown or populated footer-like records fail validation. The original file and footer bytes remain retained. Regression coverage exercises accepted and rejected forms.
+
+All historical source observations were retained with zero revisions. Quarterly imports used isolated staging, reviewed semantic differences, then sequential explicit apply through the existing approval manifest. Monthly review verified exact schema, 676 unique month/category identities, complete four-category coverage and contiguous months, no converter warnings, positive finite indices, all 652 previous raw observations unchanged, and no missing history before staged conversion. Derived metrics keep the existing formulas and units. Staged and applied overview comparisons confirmed that only the four index fields changed. The monthly summary script now preserves unrelated overview datasets, including brokerage penalties and future dataset fields; a regression test runs the actual summary script against an isolated fixture.
+
+| Original CSV resource | SHA256 |
+|---|---|
+| [Monthly housing price](https://data.taipei/api/frontstage/tpeod/dataset/resource.download?rid=02c7bb70-2113-4daf-81d3-5c14b9ae26df) | 2705e9baf1bd110d1c122a2b7073d61b927c2382b095186fe5f47435e67b58a8 |
+| [Quarterly housing price](https://data.taipei/api/frontstage/tpeod/dataset/resource.download?rid=3210976b-f578-483c-8853-3ceec3796877) | a5cdbed6f05612a66b457d697b948cc47b5b4a3011253c74871c7e59c772fc36 |
+| [Residential rent](https://data.taipei/api/frontstage/tpeod/dataset/resource.download?rid=d7ace928-288e-4a47-9411-1ebf86d3dafb) | 58f065930ca5099b19c03aebde82212a84d125d166eb4661313a916dc7ee8270 |
+| [Office rent](https://data.taipei/api/frontstage/tpeod/dataset/resource.download?rid=09a26c4b-9b6b-49e1-9a5d-9d39b1d5e3d1) | 1d9ee55155c03ebda553483ff5f3ad79dd5e9d43d5d11e136908783ddec06cba |
+
+Retained monthly input: data/raw/residential-price-monthly-index/11508住宅價格指數.csv, with 11508-catalogue.html and 11508-provenance.json. Quarterly inputs use data/raw/<dataset>/2026-Q2-<complete-SHA256>.csv and matching .csv.json provenance sidecars; data/quarterly-approved.json pins their exact bytes and periods, retaining all prior approvals. Generated browser records, summaries, quarterly latest snapshot, monthly/office category series and embedded Market Overview indices remain under public/data/. Quarterly market analysis remains unchanged at 2025-Q2. Monthly and quarterly horizons intentionally differ; no more recent coverage is inferred from acquisition dates.
+
+Source data and generated semantic checks passed, as did the 43-test targeted data/quarterly suite before the additional monthly-preservation regression; production build and both focused regressions were then run. Final combined verification is recorded in progress.md. No deployment or hosted acceptance is claimed here.
+
 ## Sources and current coverage
 
 ### Reviewed refresh on 2026-11-11

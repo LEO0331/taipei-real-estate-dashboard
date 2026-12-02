@@ -16,17 +16,8 @@ try {
     .then((text) => JSON.parse(text) as RealEstateSummary)
     .catch(() => undefined);
   const realEstateSummary = {
+    ...previous,
     ...buildRealEstateSummary(realPriceRecords),
-    residentialPriceQuarterlyIndex: previous?.residentialPriceQuarterlyIndex,
-    residentialRentIndex: previous?.residentialRentIndex,
-    commercialOfficeRentIndex: previous?.commercialOfficeRentIndex,
-    movablePropertyPledgeBusinessStatistics: previous?.movablePropertyPledgeBusinessStatistics,
-    movablePropertySecuredTransactionRecords: previous?.movablePropertySecuredTransactionRecords,
-    incomePerEarnerByDistrictYear: previous?.incomePerEarnerByDistrictYear,
-    consumerPriceBasicAnnualIndex: previous?.consumerPriceBasicAnnualIndex,
-    taipowerTaipeiElectricitySales: previous?.taipowerTaipeiElectricitySales,
-    landValueTaxProgressiveBrackets: previous?.landValueTaxProgressiveBrackets,
-    landUseZoningControlSummary: previous?.landUseZoningControlSummary,
   } as RealEstateSummary;
   const citywide = summary.latestByCategory.find((item) => item.category === 'citywide');
   realEstateSummary.residentialPriceMonthlyIndex = {

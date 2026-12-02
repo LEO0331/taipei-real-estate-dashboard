@@ -1,0 +1,17 @@
+{
+  "dataset": "residential-rent-index",
+  "datasetUrl": "https://data.taipei/dataset/detail?id=029c6d0d-c880-4de7-b2fb-9e56669a6f20",
+  "sourceUrl": "https://data.taipei/api/frontstage/tpeod/dataset/resource.download?rid=d7ace928-288e-4a47-9411-1ebf86d3dafb",
+  "officialTitle": "下載檔案以實價登錄資料庫為基礎編製住宅租金指數，呈現全市租金在不同時期之實際變動情形，俾協助各界掌握本市住宅租金之變動趨勢。",
+  "sha256": "58f065930ca5099b19c03aebde82212a84d125d166eb4661313a916dc7ee8270",
+  "bytes": 3204,
+  "retrievedAt": "2026-12-01T09:30:39.208Z",
+  "catalogueDates": [
+    "2026-11-12 09:44:33",
+    "2026-11-12 09:45:29",
+    "2026-11-13 09:40:31"
+  ],
+  "coverageThrough": "2026-Q2",
+  "observationCount": 96,
+  "historicalRevisions": 0
+}

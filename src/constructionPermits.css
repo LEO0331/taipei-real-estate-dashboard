@@ -1,0 +1,31 @@
+.construction-permits { min-width: 0; }
+.construction-permits .construction-source-dates { display: grid; gap: .8rem; margin: 1rem 0; }
+.construction-source-dates div { min-width: 0; }
+.construction-source-dates dt { margin-bottom: .25rem; color: var(--muted); font-size: .85rem; }
+.construction-source-dates dd { margin: 0; font-size: .9rem; overflow-wrap: anywhere; }
+.construction-permits .construction-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .65rem; margin-bottom: 1.5rem; }
+.construction-actions p { margin: .2rem 0; font-size: .9rem; }
+.construction-permits button, .construction-permits summary { min-height: 44px; }
+.construction-permits button:disabled { cursor: default; opacity: .45; }
+.construction-permits .metric-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.construction-permits .metric-strip small { display: block; margin-top: .4rem; color: var(--muted); font-size: .8rem; }
+.construction-permits .metric-strip .metric:last-child strong { font-size: 1rem; line-height: 1.6; }
+.construction-permits .construction-chart { min-width: 0; width: 100%; }
+.construction-permits .construction-chart-data summary { display: flex; align-items: center; width: fit-content; cursor: pointer; color: var(--blue); text-decoration: underline; text-underline-offset: 3px; }
+.construction-permits .construction-chart-data summary::before { content: '＋'; padding-right: .5rem; text-decoration: none; }
+.construction-permits .construction-chart-data[open] summary::before { content: '−'; }
+.construction-chart-data table { min-width: 0; width: 100%; }
+.construction-permits .construction-empty { padding: 1.5rem 1rem; border: 1px solid var(--line); line-height: 1.6; }
+.construction-permits .construction-record-detail { min-width: 13rem; max-width: 32rem; }
+.construction-record-detail summary { display: flex; align-items: center; width: fit-content; color: var(--blue); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.construction-record-detail dl { margin: .75rem 0; width: min(32rem, 70vw); }
+.construction-record-detail dl > div { margin: .75rem 0; }
+.construction-record-detail dt { font-weight: 700; }
+.construction-record-detail dd { margin: .3rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.construction-permits .notes { font-size: .9rem; line-height: 1.7; }
+.construction-permits .notes code { overflow-wrap: anywhere; }
+.construction-permits.construction-load-error { padding: 2rem 0; }
+@media (min-width: 700px) {
+  .construction-permits .construction-source-dates { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .construction-permits .metric-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}

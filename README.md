@@ -9,12 +9,12 @@ A bilingual, responsive dashboard for exploring Taipei public data on housing, p
 The dashboard makes public datasets easier to browse together. Its five topic groups are:
 
 - **Market insights** — market overview, monthly and quarterly price indexes, residential and office rents, district comparisons, and quarterly transaction analysis.
-- **Land & development** — use permits, land values, land-use controls, land-value tax, expropriation, land readjustment, and cadastral-cleanup records.
+- **Land & development** — construction and use permits, land values, land-use controls, land-value tax, expropriation, land readjustment, and cadastral-cleanup records.
 - **Housing & city** — income, consumer prices, electricity sales, social housing, demographics, and rental-housing providers.
 - **Services & public records** — brokerage records, consumer disputes, appraisers, public assets, public works, MRT development, and engineering milestones.
 - **Data tools** — source tables, methodology notes, and data-status coverage.
 
-Use the dashboard’s category navigator or dataset search to find a topic. On smaller screens, **Browse datasets** opens a keyboard-accessible catalogue. **Explore Data** is an optional navigation mode for the same five groups and 47 targets. Its ordinary HTML catalogue is available without interacting with the decorative SVG hubs; returning to the dashboard retains its mounted filter state.
+Use the dashboard’s category navigator or dataset search to find a topic. On smaller screens, **Browse datasets** opens a keyboard-accessible catalogue. **Explore Data** is an optional navigation mode for the same five groups and 48 targets. Its ordinary HTML catalogue is available without interacting with the decorative SVG hubs; returning to the dashboard retains its mounted filter state.
 
 ## Important limits
 
@@ -36,6 +36,12 @@ This is an informational public-data dashboard, not a property or rent appraisal
 
 For detailed customer-facing interpretation and technical caveats, see [Dashboard decision insights and technical notes](docs/dashboard-decision-insights-and-technical-notes.md).
 
+### Construction-permit activity
+
+Under **Land & development**, open **Construction Permits** for 128 audited 2026 permits issued January 6–October 27. District/month/type filters update the charts, counts, source-reported households, building footprints and CSV export. These are issued permits, not starts, completions or residential-supply estimates; the household field includes non-residential uses. Source update (November 18), actual issue-date coverage and retrieval dates are shown separately.
+
+Raw XML/catalogue/provenance are retained in `data/raw/construction-permits/`; browser JSON is in `public/data/construction-permits/`. Offline audit: `npm run data:audit:construction-permits`; reproduce: `npm run data:convert:construction-permits`. See the [source and methodology notes](docs/construction-permits.md) for reviewed refreshes and limits. The December index refresh advances monthly housing prices to August 2026 and quarterly prices/residential rents/office rents to 2026-Q2.
+
 ## Data sources
 
 The project combines Taipei City Open Data and official public records, including:
@@ -45,6 +51,7 @@ The project combines Taipei City Open Data and official public records, includin
 - [Residential price quarterly index](https://data.taipei/dataset/detail?id=954911b5-896d-4ae1-9ebe-87c4ba8a191e)
 - [Residential rent index](https://data.taipei/dataset/detail?id=029c6d0d-c880-4de7-b2fb-9e56669a6f20)
 - [Commercial office rent index](https://data.taipei/dataset/detail?id=8a3d1df7-9169-4dd0-ae0a-949d970e9bb3)
+- [2026 construction permits](https://data.taipei/dataset/detail?id=d8834353-ff8e-4a6c-9730-a4d3541f2669)
 - [Building use permits](https://data.taipei/dataset/detail?id=c876ff02-af2e-4eb8-bd33-d444f5052733)
 - [Land-use control summary](https://data.taipei/dataset/detail?id=cb964837-c602-4238-b6c0-f63ad1094d5e)
 - [Income per earner by district](https://data.taipei/dataset/detail?id=33da4ba0-c366-45eb-a71f-1991e6455ed6)

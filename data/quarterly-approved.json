@@ -44,6 +44,12 @@
           "sha256": "5156f45baef441aef45c2e357da6e7aaf3514c26ade6241282ac1fb28084d298",
           "period": "2026-Q1",
           "sourceUrl": "https://data.taipei/api/frontstage/tpeod/dataset/resource.download?rid=3210976b-f578-483c-8853-3ceec3796877"
+        },
+        {
+          "file": "data/raw/residential-price-quarterly-index/2026-Q2-a5cdbed6f05612a66b457d697b948cc47b5b4a3011253c74871c7e59c772fc36.csv",
+          "sha256": "a5cdbed6f05612a66b457d697b948cc47b5b4a3011253c74871c7e59c772fc36",
+          "period": "2026-Q2",
+          "sourceUrl": "https://data.taipei/api/frontstage/tpeod/dataset/resource.download?rid=3210976b-f578-483c-8853-3ceec3796877"
         }
       ]
     },
@@ -76,6 +82,12 @@
           "sha256": "86683b5d8c14949d7d9f90e820bac6b914c4b3388197a4d9adbffe9f7774f1ea",
           "period": "2026-Q1",
           "sourceUrl": "https://data.taipei/api/frontstage/tpeod/dataset/resource.download?rid=d7ace928-288e-4a47-9411-1ebf86d3dafb"
+        },
+        {
+          "file": "data/raw/residential-rent-index/2026-Q2-58f065930ca5099b19c03aebde82212a84d125d166eb4661313a916dc7ee8270.csv",
+          "sha256": "58f065930ca5099b19c03aebde82212a84d125d166eb4661313a916dc7ee8270",
+          "period": "2026-Q2",
+          "sourceUrl": "https://data.taipei/api/frontstage/tpeod/dataset/resource.download?rid=d7ace928-288e-4a47-9411-1ebf86d3dafb"
         }
       ]
     },
@@ -106,6 +118,12 @@
           "file": "data/raw/commercial-office-rent-index/2026-Q1-8980fbf477c3e09898e920d9bfa2abd14684fa9a2b98a4e376b17c833cc52695.csv",
           "sha256": "8980fbf477c3e09898e920d9bfa2abd14684fa9a2b98a4e376b17c833cc52695",
           "period": "2026-Q1",
+          "sourceUrl": "https://data.taipei/api/frontstage/tpeod/dataset/resource.download?rid=09a26c4b-9b6b-49e1-9a5d-9d39b1d5e3d1"
+        },
+        {
+          "file": "data/raw/commercial-office-rent-index/2026-Q2-1d9ee55155c03ebda553483ff5f3ad79dd5e9d43d5d11e136908783ddec06cba.csv",
+          "sha256": "1d9ee55155c03ebda553483ff5f3ad79dd5e9d43d5d11e136908783ddec06cba",
+          "period": "2026-Q2",
           "sourceUrl": "https://data.taipei/api/frontstage/tpeod/dataset/resource.download?rid=09a26c4b-9b6b-49e1-9a5d-9d39b1d5e3d1"
         }
       ]

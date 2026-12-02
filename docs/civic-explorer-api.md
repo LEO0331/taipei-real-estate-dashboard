@@ -1,6 +1,6 @@
 # Civic Explorer component contract
 
-Updated 2026-10-29. This documents the Dashboard's local React 19 navigation component. It is intentionally narrower than Portfolio's controlled generic explorer API.
+Updated 2026-12-02. This documents the Dashboard's local React 19 navigation component. It is intentionally narrower than Portfolio's controlled generic explorer API.
 
 ## Public input
 
@@ -22,7 +22,7 @@ type Props = {
 };
 ```
 
-The host supplies localized text for the current language. `id` is stable group identity; each item ID is an existing numeric dashboard tab, not a new route or source-record identity. The current adapter supplies five groups and 46 distinct targets. The item keyword string includes both language labels and existing search keywords.
+The host supplies localized text for the current language. `id` is stable group identity; each item ID is an existing numeric dashboard tab, not a new route or source-record identity. The current adapter supplies five groups and 48 distinct targets. The item keyword string includes both language labels and existing search keywords.
 
 `filterExplorerGroups` trims and case-normalizes a literal query, scopes it to the selected group, and returns filtered copies without mutating the catalogue. Preserve the catalogue integrity test when adding or changing a target. Do not infer a relationship between datasets from their decorative positions.
 

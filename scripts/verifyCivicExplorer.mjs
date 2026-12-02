@@ -79,7 +79,7 @@ try {
       await context.route(url, route => route.fulfill({ status: 200, contentType: 'text/html', body: '<title>Prior cache fixture</title>' }));
       await page.goto(url);
       await page.evaluate(async () => {
-        for (const name of ['taipei-dashboard-v42-civic-explorer', 'taipei-dashboard-v43-civic-explorer-maintenance', 'taipei-dashboard-v44-closure', 'portfolio-v3', 'taipei-safety-map-v22']) {
+        for (const name of ['taipei-dashboard-v42-civic-explorer', 'taipei-dashboard-v43-civic-explorer-maintenance', 'taipei-dashboard-v44-closure', 'taipei-dashboard-v45-on-demand-land', 'portfolio-v3', 'taipei-safety-map-v22']) {
           const cache = await caches.open(name);
           await cache.put('./prior-cache-marker', new Response(`retained:${name}`));
         }
@@ -94,7 +94,7 @@ try {
     const prefix = `${language}/${width}`;
     await check(`${prefix}/complete-catalogue`, async () => {
       assert.equal(await page.locator('.explore-hub').count(), 5);
-      assert.equal(await page.locator('.explore-result-group li').count(), 47);
+      assert.equal(await page.locator('.explore-result-group li').count(), 48);
       await page.waitForFunction(() => document.activeElement === document.querySelector('.explore-header h1'), undefined, { timeout: 3000 });
     });
     const screenshot = `${language}-${width}.png`;
@@ -107,7 +107,7 @@ try {
     await page.keyboard.press('Enter');
     await check(`${prefix}/list-reset-focus`, async () => {
       await page.waitForFunction(() => document.activeElement === document.querySelector('.explore-results h2'), undefined, { timeout: 3000 });
-      assert.equal(await page.locator('.explore-result-group li').count(), 47);
+      assert.equal(await page.locator('.explore-result-group li').count(), 48);
     });
     const search = page.locator('.explore-controls input');
     await search.fill('no-dataset-matches-979797');
@@ -116,7 +116,7 @@ try {
     await check(`${prefix}/empty-clear-focus`, async () => {
       await page.waitForFunction(() => document.activeElement === document.querySelector('.explore-controls input'), undefined, { timeout: 3000 });
       assert.equal(await search.inputValue(), '');
-      assert.equal(await page.locator('.explore-result-group li').count(), 47);
+      assert.equal(await page.locator('.explore-result-group li').count(), 48);
     });
     await page.locator('.explore-view button').first().click();
     await page.locator('.explore-hub').nth(2).click();
@@ -163,11 +163,12 @@ try {
     if (testCache) {
       await check('seeded-v42-cache-cleanup-on-activation', async () => {
         await page.evaluate(async () => { await Promise.race([navigator.serviceWorker.ready, new Promise((_, reject) => setTimeout(() => reject(new Error('Worker activation timeout')), 10000))]); });
-        await page.waitForFunction(async () => (await caches.keys()).includes('taipei-dashboard-v45-on-demand-land'), undefined, { timeout: 5000 });
+        await page.waitForFunction(async () => (await caches.keys()).includes('taipei-dashboard-v46-construction-permits'), undefined, { timeout: 5000 });
         const keys = await page.evaluate(() => caches.keys());
         assert.ok(!keys.includes('taipei-dashboard-v42-civic-explorer'));
         assert.ok(!keys.includes('taipei-dashboard-v43-civic-explorer-maintenance'));
         assert.ok(!keys.includes('taipei-dashboard-v44-closure'));
+        assert.ok(!keys.includes('taipei-dashboard-v45-on-demand-land'));
         for (const name of ['portfolio-v3', 'taipei-safety-map-v22']) {
           assert.ok(keys.includes(name));
           assert.equal(await page.evaluate(async name => (await (await caches.open(name)).match('./prior-cache-marker')).text(), name), `retained:${name}`);
@@ -190,7 +191,7 @@ try {
           await page.getByRole('button', { name: /^(Explore Data|探索資料)$/, exact: true }).click();
           await page.locator('.data-explorer').waitFor();
           assert.equal(await page.locator('.explore-hub').count(), 5);
-          assert.equal(await page.locator('.explore-result-group li').count(), 47);
+          assert.equal(await page.locator('.explore-result-group li').count(), 48);
           const notices = await page.evaluate(async () => { const response = await fetch('./THIRD_PARTY_NOTICES.txt'); return { ok: response.ok, text: await response.text() }; });
           assert.ok(notices.ok);
           assert.ok(notices.text.includes('Permission is hereby granted'));
