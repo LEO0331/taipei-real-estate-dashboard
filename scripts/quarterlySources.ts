@@ -61,6 +61,17 @@ export function validateRows(s: Source, rows: CsvRow[], declaredPeriod: string) 
   };
   const expected = s.columns.map(schemaColumn).sort().join('|');
   if (Object.keys(rows[0]).map(schemaColumn).sort().join('|') !== expected) throw new Error('Incompatible CSV schema');
+  // The reviewed 2026-Q2 office CSV appends these two non-observation lines.
+  // Recognize only the exact trailing pair with every other cell empty;
+  // preserve the original CSV bytes and reject any other malformed row below.
+  if (s.id === 'commercial-office-rent-index' && rows.length > 2) {
+    const footer = rows.slice(-2);
+    const labels = ['單位:指數', '資料來源：臺北市政府地政局'];
+    if (footer.every((row, i) => row[s.category]?.trim() === labels[i] &&
+      Object.entries(row).every(([key, value]) => key === s.category || value.trim() === ''))) {
+      rows = rows.slice(0, -2);
+    }
+  }
   // Normalize the single known historical typo, preserving all source values.
   if (s.category === '住宅價格季指數類別') rows = rows.map(r => {
     const next = { ...r, [s.category]: r[s.category] ?? r['宅價格季指數類別'] };

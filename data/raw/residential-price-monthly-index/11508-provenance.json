@@ -1,0 +1,20 @@
+{
+  "dataset": "residential-price-monthly-index",
+  "datasetUrl": "https://data.taipei/dataset/detail?id=ce4ea2c6-6334-44f8-945a-5705492b187d",
+  "sourceUrl": "https://data.taipei/api/frontstage/tpeod/dataset/resource.download?rid=02c7bb70-2113-4daf-81d3-5c14b9ae26df",
+  "officialTitle": "下載檔案臺北市住宅價格月指數",
+  "sha256": "2705e9baf1bd110d1c122a2b7073d61b927c2382b095186fe5f47435e67b58a8",
+  "bytes": 44524,
+  "retrievedAt": "2026-12-01T09:30:40.169Z",
+  "catalogueDates": [
+    "2026-11-27 14:09:02",
+    "2026-11-27 14:10:21",
+    "2026-11-27 15:32:36"
+  ],
+  "coverageStart": "2012-08",
+  "coverageThrough": "2026-08",
+  "sourceRecordCount": 676,
+  "categoryCount": 4,
+  "periodCount": 169,
+  "historicalRevisions": 0
+}

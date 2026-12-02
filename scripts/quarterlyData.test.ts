@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cp, mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { readCsv, convertResidentialPriceQuarterlyIndexRows, buildResidentialPriceQuarterlyIndexSummary,
   convertResidentialRentIndexRows, buildResidentialRentIndexSummary, convertCommercialOfficeRentIndexRows, buildCommercialOfficeRentIndexSummary } from './data.ts';
 import { approvedRows, manifestPath, readManifest, sha256, sourcePage, validateContinuity, validateRows, type Source } from './quarterlySources.ts';
@@ -62,6 +63,36 @@ test('unavailable and incompatible findings retain snapshot, official identity f
   assert.equal(offline.status,'unavailable');
   const bad=await inspectSource(s,'.',async()=>Buffer.from('Not official CSV'));
   assert.equal(bad.status,'incompatible');
+});
+
+test('office CSV accepts only the reviewed trailing blank-cell footer pair', async () => {
+  const source = manifest.sources.find(s => s.id === 'commercial-office-rent-index')!;
+  const rows = await newQuarter(source);
+  const footer = ['單位:指數', '資料來源：臺北市政府地政局'].map(label =>
+    Object.fromEntries(Object.keys(rows[0]).map(key => [key, key === source.category ? label : ''])));
+  assert.deepEqual(validateRows(source, [...rows, ...footer], '2026-Q1').rows, rows);
+  assert.equal(footer[0][source.category], '單位:指數');
+  assert.throws(() => validateRows(source, [...rows, footer[0]], '2026-Q1'), /quarter/);
+  assert.throws(() => validateRows(source, [...footer, ...rows], '2026-Q1'), /quarter/);
+  assert.throws(() => validateRows(source, [...rows, {...footer[0], '季指數':'123'}, footer[1]], '2026-Q1'), /quarter/);
+  assert.throws(() => validateRows(source, [...rows, footer[0], {...footer[1], [source.category]:'Unknown note'}], '2026-Q1'), /quarter/);
+});
+
+test('monthly price summary preserves unrelated overview datasets during refresh', async () => {
+  await mkdir('.cache', {recursive:true});
+  const root = await mkdtemp(resolve('.cache/monthly-summary-test-'));
+  await mkdir(join(root, 'public/data'), {recursive:true});
+  for (const name of ['real-price-records.json', 'residential-price-monthly-index-records.json']) {
+    await cp(join('public/data', name), join(root, 'public/data', name));
+  }
+  const previous = {realEstateBrokerPenalties:{totalRecords:941}, unrelatedFutureDataset:{value:'retain'}};
+  await writeFile(join(root,'public/data/real-price-summary.json'), JSON.stringify(previous));
+  const run = spawnSync(process.execPath, ['--import', import.meta.resolve('tsx'), resolve('scripts/buildResidentialPriceMonthlyIndexSummary.ts')], {cwd:root, encoding:'utf8'});
+  assert.equal(run.status, 0, run.stderr);
+  const result = JSON.parse(await readFile(join(root,'public/data/real-price-summary.json'),'utf8'));
+  assert.deepEqual(result.realEstateBrokerPenalties, previous.realEstateBrokerPenalties);
+  assert.deepEqual(result.unrelatedFutureDataset, previous.unrelatedFutureDataset);
+  assert.ok(result.residentialPriceMonthlyIndex.latestPeriod);
 });
 test('official downloads preserve bytes up to the size limit', async t => {
   const body = new ReadableStream<Uint8Array>({

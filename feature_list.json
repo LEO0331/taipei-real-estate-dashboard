@@ -283,7 +283,9 @@
       "id": "feat-028",
       "name": "Hosted deployment verification runner compatibility",
       "description": "Pin hosted smoke verification to Ubuntu 24.04 supported by the locked Playwright version.",
-      "dependencies": ["feat-027"],
+      "dependencies": [
+        "feat-027"
+      ],
       "status": "complete",
       "evidence": "2026-11-04: Actions run41746980907 job126304903792 deployed c99253c successfully but hosted verification stopped during Chromium installation: Playwright1.59.1 does not support ubuntu26.04-x64. Pinned only hosted-smoke to supported ubuntu-24.04; preserved identity/browser gates. Baseline and final89tests/TypeScript/Vite build passed; feature JSON and git diff --check passed. Windows sandbox EPERM temporary rename resolved by elevated test run; Bash unavailable so documented PowerShell commands used. Ubuntu installation and hosted acceptance await merge/new workflow run; rerunning old SHA cannot load the fix."
     },
@@ -291,9 +293,23 @@
       "id": "feat-029",
       "name": "Security audit fixes and on-demand municipal land inventory",
       "description": "Limit Pages deployment credentials, protect dashboard CSV exports, bound quarterly downloads and defer municipal public-use land records until the inventory opens.",
-      "dependencies": ["feat-024", "feat-028"],
+      "dependencies": [
+        "feat-024",
+        "feat-028"
+      ],
       "status": "complete",
       "evidence": "2026-11-16: based on main 234544b. Only deploy receives Pages/OIDC write permissions. Shared CSV encoding protects formula-like source strings and preserves typed numbers. Quarterly downloads enforce the existing 10,000,000-byte decoded limit while reading. Restored the bilingual inventory destination and deferred its 7,734,406-byte JSON through both startup and service-worker install. Tests 92/92, production build, release validation (748 JSON files, four existing warnings), npm audit (0 advisories), and Chromium 47/47 passed. Hosted deployment and elapsed-time gains on production remain unverified."
+    },
+    {
+      "id": "feat-030",
+      "name": "Reviewed December housing and rent index refresh",
+      "description": "Refresh the existing monthly housing price and three quarterly housing/rent indices from reviewed official Taipei source bytes.",
+      "dependencies": [
+        "feat-024",
+        "feat-029"
+      ],
+      "status": "complete",
+      "evidence": "2026-12-02: official bytes acquired2026-12-01; monthly housing prices advanced2026-02→2026-08 (676 rows/+24,169months,4categories); quarterly price/rent/office advanced2026-Q1→Q2 (896/+16,96/+3,98/+2). Zero historical revisions or missing observations. Original CSV/hash/provenance retained in data/raw/<index>; quarterly-approved.json pins Q2 hashes; public/data records, summaries, latest/category-series/overview updated. Strict reviewed two-line office footer handling rejects unknown/populated/misplaced footer rows. Actual monthly summary preserves unrelated overview fields. Targeted43tests plus2focused regressions and TypeScript/Vite build passed. Source URLs/hashes/resource dates/paths/coverage/derived-metric policy in docs/quarterly-data-updates.md. Quarterly market unchanged2025-Q2. Parent final integration/hosted checks separate; no deploy claim."
     }
   ]
 }
