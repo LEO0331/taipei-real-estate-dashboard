@@ -143,7 +143,7 @@ type DataBundle = {
 
 const colors = ['#b24738', '#356f9d', '#737d68', '#c58a43', '#775f86', '#408579'];
 const base = import.meta.env.BASE_URL;
-const loadJson = <T,>(name: string) => fetch(`${base}data/${name}`).then((response) => {
+const loadJson = <T,>(name: string, signal?: AbortSignal) => fetch(`${base}data/${name}`, { signal }).then((response) => {
   if (!response.ok) throw new Error(`${response.status} ${name}`);
   return response.json() as Promise<T>;
 });
@@ -1011,20 +1011,116 @@ function DataNotes({ language }: { language: Language }) {
 
 type PermitYearSummary = { year: number; recordCount: number; totalHouseholdCount: number; totalBuildingAreaSqm: number; totalCarParkingSpaces: number; totalMotorcycleParkingSpaces: number; medianAboveGroundFloors?: number; medianBuildingHeightM?: number };
 type PermitDistrictSummary = { district: string; recordCount: number; totalHouseholdCount: number; totalBuildingAreaSqm: number; medianAboveGroundFloors?: number; medianBuildingHeightM?: number };
-type PermitManifest = { chunks: Array<{ chunkType: 'by_year_district' | 'detail'; key: string; path: string }> };
+type PermitManifest = { chunks: Array<{ chunkType: 'by_year_district' | 'detail'; key: string; path: string; recordCount: number }> };
+
+type PermitLoad<T> = { status: 'loading' } | { status: 'failed' } | { status: 'ready'; value: T };
+type PermitRequest<T> = (signal: AbortSignal) => Promise<T>;
+
+function usePermitLoad<T>(request: PermitRequest<T> | null) {
+  const [attempt, setAttempt] = useState(0);
+  const [result, setResult] = useState<{
+    request: PermitRequest<T>; attempt: number; state: PermitLoad<T>;
+  }>();
+  useEffect(() => {
+    if (!request) return;
+    const controller = new AbortController();
+    const finish = (state: PermitLoad<T>) => {
+      if (!controller.signal.aborted) setResult({ request, attempt, state });
+    };
+    request(controller.signal).then(
+      value => finish({ status: 'ready', value }),
+      () => finish({ status: 'failed' }),
+    );
+    return () => controller.abort();
+  }, [request, attempt]);
+
+  // Hide old results during the render before effect cleanup runs.
+  const state: PermitLoad<T> = result && result.request === request && result.attempt === attempt
+    ? result.state : { status: 'loading' };
+  return { state, retry: () => setAttempt(previous => previous + 1) };
+}
+
+async function loadPermitOverview(signal: AbortSignal) {
+  const [summary, years, districts, manifest, detailIndex] = await Promise.all([
+    loadJson<BuildingUsePermitSummary>('building-use-permits/summary.json', signal),
+    loadJson<PermitYearSummary[]>('building-use-permits/yearly-summary.json', signal),
+    loadJson<PermitDistrictSummary[]>('building-use-permits/district-summary.json', signal),
+    loadJson<PermitManifest>('building-use-permits/manifest.json', signal),
+    loadJson<Record<string, string>>('building-use-permits/detail-index.json', signal),
+  ]);
+  if (!Number.isInteger(summary?.totalRecords) || !Array.isArray(years) || !years.length ||
+      !years.every(row => Number.isInteger(row.year) && row.recordCount > 0) ||
+      !Array.isArray(districts) || !Array.isArray(manifest?.chunks) || !detailIndex ||
+      years.reduce((sum, row) => sum + row.recordCount, 0) !== summary.totalRecords) {
+    throw new Error('Inconsistent use permit overview');
+  }
+  return { summary, years, districts, manifest, detailIndex };
+}
 
 function BuildingUsePermits({ language }: { language: Language }) {
-  const t = copy[language]; const [summary, setSummary] = useState<BuildingUsePermitSummary>(); const [years, setYears] = useState<PermitYearSummary[]>([]); const [districts, setDistricts] = useState<PermitDistrictSummary[]>([]); const [manifest, setManifest] = useState<PermitManifest>(); const [detailIndex, setDetailIndex] = useState<Record<string, string>>({}); const [year, setYear] = useState(''); const [records, setRecords] = useState<BuildingUsePermitRecord[]>([]); const [district, setDistrict] = useState(''); const [search, setSearch] = useState(''); const [construction, setConstruction] = useState(''); const [page, setPage] = useState(1); const [detail, setDetail] = useState<BuildingUsePermitDetailRecord>();
-  useEffect(() => { Promise.all([loadJson<BuildingUsePermitSummary>('building-use-permits/summary.json'), loadJson<PermitYearSummary[]>('building-use-permits/yearly-summary.json'), loadJson<PermitDistrictSummary[]>('building-use-permits/district-summary.json'), loadJson<PermitManifest>('building-use-permits/manifest.json'), loadJson<Record<string, string>>('building-use-permits/detail-index.json')]).then(([nextSummary, nextYears, nextDistricts, nextManifest, nextDetailIndex]) => { setSummary(nextSummary); setYears(nextYears); setDistricts(nextDistricts); setManifest(nextManifest); setDetailIndex(nextDetailIndex); setYear(String(nextYears.at(-1)?.year ?? '')); }).catch(() => undefined); }, []);
-  useEffect(() => { if (!year || !manifest) return; const paths = manifest.chunks.filter((chunk) => chunk.chunkType === 'by_year_district' && chunk.key.startsWith(`${year}-`)).map((chunk) => `building-use-permits/${chunk.path}`); Promise.all(paths.map((path) => loadJson<BuildingUsePermitRecord[]>(path))).then((chunks) => setRecords(chunks.flat())).catch(() => setRecords([])); setPage(1); }, [year, manifest]);
-  const filtered = useMemo(() => records.filter((record) => (!district || record.district === district) && (!construction || record.constructionType === construction) && (!search || [record.permitNumber, record.primaryAddress, record.district, record.constructionTypeRaw, record.structureTypePrimary].some((value) => value?.toLocaleLowerCase().includes(search.toLocaleLowerCase())))), [records, district, construction, search]); const pages = Math.max(1, Math.ceil(filtered.length / 25)); const visible = filtered.slice((page - 1) * 25, page * 25);
-  const openDetail = async (record: BuildingUsePermitRecord) => { const path = detailIndex[record.id]; if (!path) return; const details = await loadJson<BuildingUsePermitDetailRecord[]>(`building-use-permits/${path}`); setDetail(details.find((item) => item.id === record.id)); };
-  if (!summary) return <p className="status">{t.loading}</p>;
+  const t = copy[language];
+  const overview = usePermitLoad(loadPermitOverview);
+  const data = overview.state.status === 'ready' ? overview.state.value : undefined;
+  const [selectedYear, setSelectedYear] = useState('');
+  const year = selectedYear || String(data?.years.at(-1)?.year ?? '');
+  const [district, setDistrict] = useState('');
+  const [search, setSearch] = useState('');
+  const [construction, setConstruction] = useState('');
+  const [page, setPage] = useState(1);
+  const [selectedId, setSelectedId] = useState('');
+
+  const yearRequest = useMemo<PermitRequest<BuildingUsePermitRecord[]> | null>(() => {
+    if (!data || !year) return null;
+    return async signal => {
+      const chunks = data.manifest.chunks.filter(chunk =>
+        chunk.chunkType === 'by_year_district' && chunk.key.startsWith(`${year}-`));
+      const rows = (await Promise.all(chunks.map(async chunk => {
+        const records = await loadJson<BuildingUsePermitRecord[]>(`building-use-permits/${chunk.path}`, signal);
+        if (!Array.isArray(records) || records.length !== chunk.recordCount ||
+            !records.every(row => row.id && row.permitYearGregorian === Number(year))) {
+          throw new Error('Inconsistent use permit chunk');
+        }
+        return records;
+      }))).flat();
+      if (rows.length !== data.years.find(row => row.year === Number(year))?.recordCount) {
+        throw new Error('Incomplete use permit year');
+      }
+      return rows;
+    };
+  }, [year, data]);
+  const table = usePermitLoad(yearRequest);
+  const records = table.state.status === 'ready' ? table.state.value : [];
+  const detailRequest = useMemo<PermitRequest<BuildingUsePermitDetailRecord> | null>(() => {
+    if (!selectedId || !data) return null;
+    return async signal => {
+      const path = data.detailIndex[selectedId];
+      if (!path) throw new Error('Missing use permit detail path');
+      const items = await loadJson<BuildingUsePermitDetailRecord[]>(`building-use-permits/${path}`, signal);
+      const item = items.find(row => row.id === selectedId && row.permitYearGregorian === Number(year));
+      if (!item || !Array.isArray(item.allAddresses)) throw new Error('Missing use permit detail');
+      return item;
+    };
+  }, [selectedId, data, year]);
+  const details = usePermitLoad(detailRequest);
+  const detail = selectedId && details.state.status === 'ready' ? details.state.value : undefined;
+  const pending = (state: PermitLoad<unknown>, retry: () => void) => state.status === 'failed'
+    ? <div role="alert">{language === 'zh' ? '無法載入使用執照資料。' : 'Unable to load use permit data.'}
+        <button type="button" onClick={retry}>{language === 'zh' ? '重試' : 'Retry'}</button></div>
+    : <p className="status" role="status">{t.loading}</p>;
+  const resetResults = () => { setPage(1); setSelectedId(''); };
+  if (!data) return pending(overview.state, overview.retry);
+  const { summary, years, districts } = data;
+  const filtered = records.filter((record) => (!district || record.district === district) && (!construction || record.constructionType === construction) && (!search || [record.permitNumber, record.primaryAddress, record.district, record.constructionTypeRaw, record.structureTypePrimary].some((value) => value?.toLocaleLowerCase().includes(search.toLocaleLowerCase())))); const pages = Math.max(1, Math.ceil(filtered.length / 25)); const visible = filtered.slice((page - 1) * 25, page * 25);
   return <>
     <section className="section-intro"><h2>{t.buildingUsePermits}</h2><p>{t.buildingUsePermitSubtitle}</p><p className="notice">{t.buildingUsePermitDisclaimer}</p></section>
     <MetricStrip items={[{ label: t.usePermitRecordCount, value: summary.totalRecords.toLocaleString() }, { label: t.dataYearRange, value: `${summary.minPermitYearGregorian}–${summary.maxPermitYearGregorian}` }, { label: t.latestIssueDate, value: summary.maxIssueDate ?? '—' }, { label: t.permitDistrictsCovered, value: summary.districtCount }, { label: t.totalHouseholdCount, value: summary.totalHouseholdCount.toLocaleString() }, { label: t.totalBuildingArea, value: `${Math.round(summary.totalBuildingAreaSqm).toLocaleString()} sqm` }, { label: t.medianAboveGroundFloors, value: summary.medianAboveGroundFloors ?? '—' }, { label: t.medianBuildingHeight, value: summary.medianBuildingHeightM ? `${summary.medianBuildingHeightM} m` : '—' }]} />
     <div className="chart-grid"><ChartSection title={t.usePermitRecordsByYear} note={t.buildingUsePermitChartNotice}><ResponsiveContainer width="100%" height={300}><BarChart data={years}><CartesianGrid strokeDasharray="3 3" vertical={false} /><XAxis dataKey="year" /><YAxis /><Tooltip content={<ChartTooltip language={language} />} /><Bar dataKey="recordCount" name={t.recordCount} fill="#b24738" /></BarChart></ResponsiveContainer></ChartSection><ChartSection title={t.householdCountByPermitYear} note={t.buildingUsePermitChartNotice}><ResponsiveContainer width="100%" height={300}><LineChart data={years}><CartesianGrid strokeDasharray="3 3" vertical={false} /><XAxis dataKey="year" /><YAxis /><Tooltip content={<ChartTooltip language={language} />} /><Line dataKey="totalHouseholdCount" name={t.totalHouseholdCount} stroke="#356f9d" strokeWidth={3} dot={false} /></LineChart></ResponsiveContainer></ChartSection><ChartSection title={t.usePermitRecordsByDistrict} note={t.buildingUsePermitChartNotice}><ResponsiveContainer width="100%" height={300}><BarChart data={districts}><CartesianGrid strokeDasharray="3 3" vertical={false} /><XAxis dataKey="district" angle={-35} textAnchor="end" height={72} /><YAxis /><Tooltip content={<ChartTooltip language={language} />} /><Bar dataKey="recordCount" name={t.recordCount} fill="#737d68" /></BarChart></ResponsiveContainer></ChartSection><ChartSection title={t.householdCountByDistrict} note={t.buildingUsePermitChartNotice}><ResponsiveContainer width="100%" height={300}><BarChart data={districts}><CartesianGrid strokeDasharray="3 3" vertical={false} /><XAxis dataKey="district" angle={-35} textAnchor="end" height={72} /><YAxis /><Tooltip content={<ChartTooltip language={language} />} /><Bar dataKey="totalHouseholdCount" name={t.totalHouseholdCount} fill="#c58a43" /></BarChart></ResponsiveContainer></ChartSection></div>
-    <section className="analysis-list"><h2>{t.permitTable}</h2><details className="filters" open><summary>{t.filters}</summary><div className="filter-grid"><label><span>{t.permitYear}</span><select value={year} onChange={(event) => setYear(event.target.value)}>{years.map((item) => <option key={item.year} value={item.year}>{item.year}</option>)}</select></label><label><span>{t.district}</span><select value={district} onChange={(event) => setDistrict(event.target.value)}><option value="">{t.allDistricts}</option>{DISTRICTS.map((item) => <option key={item} value={item}>{districtLabel(item, language)}</option>)}</select></label><label><span>{t.constructionType}</span><select value={construction} onChange={(event) => setConstruction(event.target.value)}><option value="">{t.allTypes}</option><option value="new_construction">{t.newConstruction}</option><option value="addition">{t.addition}</option><option value="repair">{t.repair}</option><option value="reconstruction">{t.reconstruction}</option></select></label><label className="search-field"><span>{language === 'zh' ? '搜尋' : 'Search'}</span><input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t.buildingUsePermitSearchPlaceholder} /></label></div></details><p className="table-count">{filtered.length.toLocaleString()} {t.recordCount}</p><div className="table-wrap"><table><thead><tr>{[t.permitYear, t.permitNumber, t.issueDate, t.district, t.primaryAddress, t.constructionType, t.structureType, t.aboveGroundFloors, t.householdCount].map((label) => <th key={label}>{label}</th>)}<th /></tr></thead><tbody>{visible.map((record) => <tr key={record.id}><td>{record.permitYearGregorian}</td><td>{record.permitNumber}</td><td>{record.issueDate}</td><td>{districtLabel(record.district, language)}</td><td>{record.primaryAddress}</td><td>{record.constructionTypeRaw}</td><td>{record.structureTypePrimary}</td><td>{record.buildingInfo?.aboveGroundFloors}</td><td>{record.buildingInfo?.householdCount}</td><td><button className="link-button" onClick={() => void openDetail(record)}>{language === 'zh' ? '明細' : 'Details'}</button></td></tr>)}</tbody></table></div><nav className="pagination"><button disabled={page === 1} onClick={() => setPage((value) => value - 1)}>{t.previous}</button><span>{t.page} {page} / {pages}</span><button disabled={page === pages} onClick={() => setPage((value) => value + 1)}>{t.next}</button></nav></section>
+    <section className="analysis-list"><h2>{t.permitTable}</h2><details className="filters" open><summary>{t.filters}</summary><div className="filter-grid"><label><span>{t.permitYear}</span><select value={year} onChange={(event) => { resetResults(); setSelectedYear(event.target.value); }}>{years.map((item) => <option key={item.year} value={item.year}>{item.year}</option>)}</select></label><label><span>{t.district}</span><select value={district} onChange={(event) => { resetResults(); setDistrict(event.target.value); }}><option value="">{t.allDistricts}</option>{DISTRICTS.map((item) => <option key={item} value={item}>{districtLabel(item, language)}</option>)}</select></label><label><span>{t.constructionType}</span><select value={construction} onChange={(event) => { resetResults(); setConstruction(event.target.value); }}><option value="">{t.allTypes}</option><option value="new_construction">{t.newConstruction}</option><option value="addition">{t.addition}</option><option value="repair">{t.repair}</option><option value="reconstruction">{t.reconstruction}</option></select></label><label className="search-field"><span>{language === 'zh' ? '搜尋' : 'Search'}</span><input type="search" value={search} onChange={(event) => { resetResults(); setSearch(event.target.value); }} placeholder={t.buildingUsePermitSearchPlaceholder} /></label></div></details>
+      {table.state.status !== 'ready' ? pending(table.state, table.retry) : <>
+      <p className="table-count">{filtered.length.toLocaleString()} {t.recordCount}</p><div className="table-wrap"><table><thead><tr>{[t.permitYear, t.permitNumber, t.issueDate, t.district, t.primaryAddress, t.constructionType, t.structureType, t.aboveGroundFloors, t.householdCount].map((label) => <th key={label}>{label}</th>)}<th /></tr></thead><tbody>{visible.map((record) => <tr key={record.id}><td>{record.permitYearGregorian}</td><td>{record.permitNumber}</td><td>{record.issueDate}</td><td>{districtLabel(record.district, language)}</td><td>{record.primaryAddress}</td><td>{record.constructionTypeRaw}</td><td>{record.structureTypePrimary}</td><td>{record.buildingInfo?.aboveGroundFloors}</td><td>{record.buildingInfo?.householdCount}</td><td><button className="link-button" onClick={() => setSelectedId(record.id)}>{language === 'zh' ? '明細' : 'Details'}</button></td></tr>)}</tbody></table></div><nav className="pagination"><button disabled={page === 1} onClick={() => { setSelectedId(''); setPage(value => value - 1); }}>{t.previous}</button><span>{t.page} {page} / {pages}</span><button disabled={page === pages} onClick={() => { setSelectedId(''); setPage(value => value + 1); }}>{t.next}</button></nav>
+      </>}
+    </section>
+    {selectedId && !detail && pending(details.state, details.retry)}
     {detail && <section className="analysis-list"><h2>{detail.permitNumber}</h2><p className="notice">{t.buildingUsePermitDetailNotice}</p><dl className="detail-list"><div><dt>{t.primaryAddress}</dt><dd>{detail.allAddresses.join('；')}</dd></div><div><dt>{t.structureType}</dt><dd>{detail.structureTypeRaw}</dd></div><div><dt>{t.projectCostNtd}</dt><dd>{formatNtd(detail.projectCostNtd, language)}</dd></div><div><dt>{t.remarksCount}</dt><dd>{detail.remarksCount}</dd></div></dl></section>}
   </>;
 }

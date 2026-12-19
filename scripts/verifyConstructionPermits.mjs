@@ -154,6 +154,73 @@ try {
     });
     await context.close();
   }
+  for (const language of ['en', 'zh']) {
+    await check(`${language}/use-permit-retry-and-out-of-order-responses`, async () => {
+      const context = await browser.newContext({ serviceWorkers: 'block' });
+      const page = await context.newPage();
+      page.on('pageerror', error => pageErrors.push(String(error)));
+      page.setDefaultTimeout(12000);
+      // Hold already downloaded responses even if the caller aborts. A stale
+      // completion must never replace rows or open a detail in the new year.
+      await page.addInitScript(() => {
+        const original = window.fetch.bind(window);
+        const failed = new Set();
+        window.held = {};
+        window.fetch = async (input, options) => {
+          const path = String(input);
+          if (!path.includes('/building-use-permits/')) return original(input, options);
+          const kind = path.includes('/chunks/') ? 'rows' : path.includes('/details/') ? 'detail' : 'summary';
+          if ((kind !== 'summary' || path.endsWith('/summary.json')) && !failed.has(kind)) {
+            failed.add(kind);
+            return new Response('Unavailable', { status: 503 });
+          }
+          if (!path.includes('/2025-') && kind !== 'detail') return original(input, options);
+          if (kind === 'rows' && window.delayedRow) return original(input, options);
+          if (kind === 'rows') window.delayedRow = true;
+          const response = await original(input);
+          const body = await response.json();
+          return {
+            ok: true,
+            json: () => new Promise(resolve => {
+              (window.held[kind] ??= []).push(() => resolve(body));
+            }),
+          };
+        };
+      });
+      const retry = page.getByRole('alert').getByRole('button', {
+        name: language === 'en' ? 'Retry' : '重試', exact: true,
+      });
+      await page.goto(url, { waitUntil: 'networkidle' });
+      await page.getByRole('button', { name: language === 'en' ? 'EN' : '中', exact: true }).click();
+      await navigate(page, language, language === 'en' ? 'Use Permits' : '使用執照');
+      await retry.click();
+      const section = page.locator('section.analysis-list').filter({ has: page.locator('select option[value="2025"]') });
+      const year = section.locator('select').first();
+      await year.waitFor();
+      await retry.click();
+      const cells = section.locator('tbody tr td:first-child');
+      await cells.first().waitFor();
+      const initial = await year.inputValue();
+      assert.equal(await cells.first().innerText(), initial);
+      await section.locator('tbody button').first().click();
+      await retry.click();
+      await page.waitForFunction(() => window.held.detail?.length);
+      await year.selectOption('2025');
+      await page.waitForFunction(() => window.held.rows?.length);
+      assert.equal(await cells.count(), 0);
+      await year.selectOption('2024');
+      await cells.first().filter({ hasText: '2024' }).waitFor();
+      await page.evaluate(async () => {
+        for (const release of [...window.held.rows, ...window.held.detail]) release();
+        await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+      });
+      assert.equal(await year.inputValue(), '2024');
+      assert.deepEqual([...new Set(await cells.allTextContents())], ['2024']);
+      assert.equal(await page.locator('dl.detail-list').count(), 0);
+      assert.equal(await page.getByRole('alert').count(), 0);
+      await context.close();
+    });
+  }
   await check('warm-construction-cache-offline', async () => {
     const context = await browser.newContext({ viewport: { width: 390, height: 1000 } });
     const page = await context.newPage();
