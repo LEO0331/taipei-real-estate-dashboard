@@ -331,6 +331,16 @@
       ],
       "status": "in_progress",
       "evidence": "2026-12-19: Node 22 passed 100 tests and production build via init.sh, both offline audits and 751-file release verification with four existing warnings. See PR checks for browser results. Required-check enforcement is a separate GitHub setting."
+    },
+    {
+      "id": "feat-033",
+      "name": "Reliable building use permit loading and conversion",
+      "description": "Keep year and detail responses scoped to the latest selection, expose retry states and preserve the previous edition on conversion failure.",
+      "dependencies": [
+        "feat-001"
+      ],
+      "status": "in_progress",
+      "evidence": "2026-12-19: 102 Node tests and TypeScript/Vite build passed. Reconverted both XML inputs offline and verified 8,855 permits across 26 years. Only manifest generatedAt differed. See the PR check for bilingual Playwright results."
     }
   ]
 }
