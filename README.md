@@ -101,11 +101,17 @@ Keep `README.md`, `README-zh-TW.md`, `feature_list.json`, and `progress.md` alig
 ```bash
 npm ci
 npm audit
+npm run data:audit:urban-renewal-evidence
+npm run data:audit:construction-permits
+npm run release:verify
 npm test
 npm run build
 npx playwright install chromium
-npm run test:browser
+npm run test:browser -- --expected-sha "$(git rev-parse HEAD)"
+npm run test:browser:construction-permits
 ```
+
+The **Dashboard verification** check runs on PRs targeting `main` and merge groups with read-only access. It validates committed inputs and tests the local production preview without deploying. After the first successful run, require this check in the branch rules for `main`. Workflow YAML alone does not block merges.
 
 For a release, test and audit the committed approved snapshot, then run `npm run release:verify` before building. This generates the ignored `public/release-manifest.json` with the code SHA and actual data hashes. Missing required data fails validation. Data acquisition and import happen separately on a review branch; processing time does not establish source freshness.
 

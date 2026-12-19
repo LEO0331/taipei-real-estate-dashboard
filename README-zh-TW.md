@@ -100,11 +100,17 @@ npm run data:convert
 ```bash
 npm ci
 npm audit
+npm run data:audit:urban-renewal-evidence
+npm run data:audit:construction-permits
+npm run release:verify
 npm test
 npm run build
 npx playwright install chromium
-npm run test:browser
+npm run test:browser -- --expected-sha "$(git rev-parse HEAD)"
+npm run test:browser:construction-permits
 ```
+
+**Dashboard verification** 會在送往 `main` 的 PR 及合併佇列中執行，以唯讀權限查核已提交的資料，並測試本機正式版預覽，不會部署。首次通過後，請在 `main` 分支規則中將此檢查設為必要條件。工作流程本身不會阻擋合併。
 
 發布前，先對已提交且已核准的快照重跑測試與都市更新來源稽核，接著執行 `npm run release:verify`，最後建置。驗證會產生不納入版本控制的 `public/release-manifest.json`，記錄程式提交 SHA 與實際資料雜湊；缺少必要產出時會失敗。下載及匯入須在審查分支另外執行；處理時間不代表來源資料已更新。
 
