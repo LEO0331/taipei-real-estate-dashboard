@@ -27,8 +27,6 @@ jobs:
       - run: npm test
       - name: Audit retained Urban Renewal evidence from committed snapshot
         run: npm run data:audit:urban-renewal-evidence
-      - name: Test approved data before publication
-        run: npm test
       - name: Validate runtime data and bind its edition to this commit
         run: npm run release:verify
       - run: npm run build
