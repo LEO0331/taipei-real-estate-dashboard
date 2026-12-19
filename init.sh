@@ -1,18 +1,19 @@
-#!/bin/bash
-set -e
+#!/usr/bin/env bash
+set -euo pipefail
 
-echo "=== Harness Initialization ==="
+cd "$(dirname "${BASH_SOURCE[0]}")"
+# Git Bash also supports installations that only expose the Windows shim.
+if command -v npm >/dev/null 2>&1; then
+  npm_bin=npm
+elif command -v npm.cmd >/dev/null 2>&1; then
+  npm_bin=npm.cmd
+else
+  echo "npm is required. Install Node.js 22 and npm first." >&2
+  exit 127
+fi
 
-echo "=== npm.cmd test ==="
-npm.cmd test
-
-echo "=== npm.cmd run build ==="
-npm.cmd run build
-
-echo "=== Verification Complete ==="
-echo ""
-echo "Next steps:"
-echo "1. Read feature_list.json to see current feature state"
-echo "2. Pick ONE unfinished feature to work on"
-echo "3. Implement only that feature"
-echo "4. Re-run verification before claiming done"
+echo "=== Tests ==="
+"$npm_bin" test
+echo "=== TypeScript and production build ==="
+"$npm_bin" run build
+echo "=== Verification complete ==="

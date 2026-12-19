@@ -2,7 +2,14 @@
 
 ## Current State
 
-**Last Updated:** 2026-12-02 Asia/Taipei
+**Last Updated:** 2026-12-19 Asia/Taipei
+**Active Feature:** feat-032 — Pull request verification and portable startup (in review).
+**Branch:** `codex/pr1-verification-gate` from `e93f1f5`.
+
+The read-only Dashboard verification job checks both retained sources, release data, tests, build and both Chromium preview suites. The Pages workflow retains its publication checks with one test pass. Local Node 22 verification passed 100 tests and the production build through init.sh. Tested the npm.cmd fallback with a stub, failure propagation and missing npm. Both audits and release validation (751 files, four existing warnings) passed via node --import tsx because local IPC was restricted. Chromium download blocked locally. See PR Actions for preview results. Main branch enforcement requires the Dashboard verification check in GitHub settings.
+
+## Previous release (2026-12-02)
+
 **Active Feature:** feat-031 — Reviewed 2026 construction-permit activity (complete); feat-030 index refresh complete.
 **Branch:** `codex/december-data-refresh-construction-permits`, based on `a2c111c`; index checkpoint `9ed389b`.
 

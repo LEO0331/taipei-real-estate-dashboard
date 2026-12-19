@@ -1,0 +1,54 @@
+name: Pull request CI
+
+on:
+  pull_request:
+    branches: [main]
+  merge_group:
+    types: [checks_requested]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Dashboard verification
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Audit committed sources
+        run: |
+          npm run data:audit:urban-renewal-evidence
+          npm run data:audit:construction-permits
+      - name: Validate release data for the tested commit
+        run: npm run release:verify
+      - name: Run tests, TypeScript and production build
+        run: bash ./init.sh
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Check local dashboard and release identity
+        run: npm run test:browser -- --expected-sha "$GITHUB_SHA"
+      - name: Check construction permits and index views
+        run: npm run test:browser:construction-permits
+      - name: Save browser diagnostics on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            .cache/civic-explorer
+            .cache/construction-permits-browser
+          if-no-files-found: ignore
+          retention-days: 7

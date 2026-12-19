@@ -60,13 +60,11 @@ Before ending a session:
 ## Verification Commands
 
 ```bash
-# Full verification (recommended)
+# Local tests and production build
 bash ./init.sh
 ```
 
-Required checks:
-- `npm.cmd test`
-- `npm.cmd run build`
+After `npm ci`, use `npm test` and `npm run build` in a native shell (PowerShell can use `npm.cmd`). The PR check `Dashboard verification` also runs both offline audits, release validation and both Chromium preview suites. See README for the commands.
 
 ## Escalation
 
