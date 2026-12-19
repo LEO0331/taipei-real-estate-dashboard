@@ -28,6 +28,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Check lint, formatting, import boundaries and unused code
+        run: npm run check:static
       - name: Audit committed sources
         run: |
           npm run data:audit:urban-renewal-evidence

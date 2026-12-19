@@ -60,11 +60,22 @@ Before ending a session:
 ## Verification Commands
 
 ```bash
+# After npm ci on Node 22.18+ (22.x)
+npm run check:static
 # Local tests and production build
 bash ./init.sh
 ```
 
 After `npm ci`, use `npm test` and `npm run build` in a native shell (PowerShell can use `npm.cmd`). The PR check `Dashboard verification` also runs both offline audits, release validation and both Chromium preview suites. See README for the commands.
+
+Format edited source files with `npm run format -- <file>`. Existing Prettier exceptions match the entire file content, Knip exceptions identify specific findings, and ESLint suppressions use counts per rule and file. Fix new findings. Do not regenerate baselines to bypass failures. Remove resolved exceptions as applicable and review the diff.
+
+```bash
+npm run lint -- --prune-suppressions
+npm run format:check -- --prune
+npm run check:unused -- --prune
+npm run check:static
+```
 
 ## Escalation
 

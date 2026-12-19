@@ -3,7 +3,15 @@
 ## Current State
 
 **Last Updated:** 2026-12-19 Asia/Taipei
-**Active Feature:** feat-033 — Building use permit reliability (in review).
+**Active Feature:** feat-034 — Static analysis in pull requests (in review).
+**Branch:** `codex/pr3-static-analysis` from `94694d8`.
+
+Dashboard verification runs npm run check:static after npm ci. ESLint includes Hooks checks. Dependency-cruiser checks imports and cycles. Knip and Prettier retain 37 existing findings and 160 unformatted files respectively. See AGENTS.md to prune resolved exceptions. Review baseline changes alongside code changes.
+
+Node 22 passed the static checks, 102 tests and production build. A temporary invalid source file failed each of the four checks independently and was removed. No dataset changes.
+
+## Previous work (PR #25, merged)
+**Feature:** feat-033 — Building use permit reliability.
 **Branch:** `codex/pr2-use-permit-reliability` from `a72ece9`.
 
 Use Permits now scopes requests to the current selection with abort and stale-result guards. The bilingual browser suite exercises summary, year and detail retries and delayed completions. Conversion checks well-formed XML with saxes, validates staged compact/detail rows and index, and restores the previous directory on report replacement failure. Reduced years or total counts require source review. Run one converter at a time. After a hard interruption, inspect .cache/use-permits-*/previous and the conversion report before retrying. This is not a crash-atomic multi-file transaction.
@@ -11,7 +19,7 @@ Use Permits now scopes requests to the current selection with abort and stale-re
 Node 22 verification passed 102 tests and the production build. Both retained XML files reproduced 8,855 records across 26 years with only manifest.generatedAt changed in a temporary output tree. Release validation saw 751 JSON files and four existing warnings. Local CLI audits used node --import tsx. See Actions for Chromium results. No published data or hosted deployment changed.
 
 ## Previous work (PR #23, merged)
-**Feature:** feat-032 — Pull request verification and portable startup (in review).
+**Feature:** feat-032 — Pull request verification and portable startup.
 **Branch:** `codex/pr1-verification-gate` from `e93f1f5`.
 
 The read-only Dashboard verification job checks both retained sources, release data, tests, build and both Chromium preview suites. The Pages workflow retains its publication checks with one test pass. Local Node 22 verification passed 100 tests and the production build through init.sh. Tested the npm.cmd fallback with a stub, failure propagation and missing npm. Both audits and release validation (751 files, four existing warnings) passed via node --import tsx because local IPC was restricted. Chromium download blocked locally. See PR Actions for preview results. Main branch enforcement requires the Dashboard verification check in GitHub settings.

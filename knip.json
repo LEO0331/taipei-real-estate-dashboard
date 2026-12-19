@@ -1,0 +1,20 @@
+{
+  "entry": [
+    "scripts/checkStaticDebt.mjs",
+    "src/main.tsx",
+    ".dependency-cruiser.cjs",
+    "public/sw.js",
+    "scripts/*.test.{ts,mjs}",
+    "src/*.test.ts",
+    "scripts/verify*.mjs",
+    "scripts/generateThirdPartyNotices.mjs"
+  ],
+  "project": [
+    "src/**/*.{ts,tsx}",
+    "scripts/**/*.{ts,mjs}",
+    "public/sw.js",
+    "*.config.{ts,mjs}",
+    ".dependency-cruiser.cjs"
+  ],
+  "includeEntryExports": true
+}

@@ -1,0 +1,124 @@
+{
+  "scripts/convertBuildingUsePermits.ts": {
+    "preserve-caught-error": {
+      "count": 1
+    }
+  },
+  "scripts/convertCadastralCleanupLandAuctionResults.ts": {
+    "no-irregular-whitespace": {
+      "count": 1
+    },
+    "no-useless-escape": {
+      "count": 1
+    },
+    "prefer-const": {
+      "count": 1
+    }
+  },
+  "scripts/convertCadastralClearingSaleProceedsCustody.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "no-irregular-whitespace": {
+      "count": 1
+    }
+  },
+  "scripts/convertConstructionPermits.ts": {
+    "preserve-caught-error": {
+      "count": 1
+    }
+  },
+  "scripts/convertConsumerPriceBasicAnnualIndex.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "scripts/convertIncomePerEarnerByDistrictYear.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "scripts/convertLandParcelAssessedValueStatistics.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "scripts/convertMunicipalIdlePropertyLeaseTenders.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "scripts/convertPublicPrivatePartnershipContracts.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "scripts/convertRealEstateBrokerPenalties.ts": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    },
+    "no-useless-escape": {
+      "count": 1
+    }
+  },
+  "scripts/fetchUrbanRenewalEvidence.ts": {
+    "no-unsafe-finally": {
+      "count": 1
+    }
+  },
+  "scripts/stageQuarterlyData.ts": {
+    "preserve-caught-error": {
+      "count": 1
+    }
+  },
+  "scripts/urbanRenewalDelivery.test.ts": {
+    "@typescript-eslint/no-explicit-any": {
+      "count": 2
+    }
+  },
+  "scripts/verifyCivicExplorer.mjs": {
+    "no-empty": {
+      "count": 1
+    }
+  },
+  "scripts/verifyClosure.mjs": {
+    "no-empty": {
+      "count": 1
+    }
+  },
+  "scripts/verifyConstructionPermits.mjs": {
+    "no-empty": {
+      "count": 1
+    }
+  },
+  "scripts/verifyDirectoryStates.mjs": {
+    "no-empty": {
+      "count": 1
+    }
+  },
+  "src/App.tsx": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 3
+    }
+  },
+  "src/ConstructionPermits.tsx": {
+    "react-hooks/exhaustive-deps": {
+      "count": 1
+    }
+  },
+  "src/MetroEngineeringMilestones.tsx": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "src/MrtLandDevelopment.tsx": {
+    "@typescript-eslint/no-unused-vars": {
+      "count": 1
+    }
+  },
+  "src/utils/csv.ts": {
+    "no-control-regex": {
+      "count": 1
+    }
+  }
+}
