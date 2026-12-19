@@ -329,8 +329,8 @@
       "dependencies": [
         "feat-001"
       ],
-      "status": "in_progress",
-      "evidence": "2026-12-19: Node 22 passed 100 tests and production build via init.sh, both offline audits and 751-file release verification with four existing warnings. See PR checks for browser results. Required-check enforcement is a separate GitHub setting."
+      "status": "complete",
+      "evidence": "Merged PR #23. 2026-12-19: Node 22 passed 100 tests and production build via init.sh, both offline audits and 751-file release verification with four existing warnings. See PR checks for browser results. Required-check enforcement is a separate GitHub setting."
     },
     {
       "id": "feat-033",
@@ -339,8 +339,18 @@
       "dependencies": [
         "feat-001"
       ],
+      "status": "complete",
+      "evidence": "Merged PR #25. 2026-12-19: 102 Node tests and TypeScript/Vite build passed. Reconverted both XML inputs offline and verified 8,855 permits across 26 years. Only manifest generatedAt differed. See the PR check for bilingual Playwright results."
+    },
+    {
+      "id": "feat-034",
+      "name": "Pull request static analysis",
+      "description": "Enforce React Hooks, lint, formatting, unused code and import boundaries in Dashboard verification with scoped exceptions for existing findings.",
+      "dependencies": [
+        "feat-032"
+      ],
       "status": "in_progress",
-      "evidence": "2026-12-19: 102 Node tests and TypeScript/Vite build passed. Reconverted both XML inputs offline and verified 8,855 permits across 26 years. Only manifest generatedAt differed. See the PR check for bilingual Playwright results."
+      "evidence": "Local static checks passed across 190 modules. Each check rejected a temporary invalid fixture. 102 tests and production build passed. See AGENTS.md for exception cleanup."
     }
   ]
 }

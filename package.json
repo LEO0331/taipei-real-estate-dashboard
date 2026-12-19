@@ -5,6 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "lint": "eslint src scripts vite.config.ts public/sw.js eslint.config.mjs .dependency-cruiser.cjs --max-warnings 0",
+    "format:check": "node scripts/checkStaticDebt.mjs format",
+    "format": "prettier --write",
+    "check:unused": "node scripts/checkStaticDebt.mjs knip",
+    "check:boundaries": "depcruise --config .dependency-cruiser.cjs src scripts public/sw.js",
+    "check:static": "npm run lint && npm run format:check && npm run check:boundaries && npm run check:unused",
     "test": "node --import tsx --test scripts/data.test.ts scripts/buildingUsePermits.test.ts scripts/metroEngineeringMilestones.test.ts src/dashboard.test.ts src/explorerModel.test.ts scripts/urbanRenewalDecision.test.ts scripts/urbanRenewalSources.test.ts scripts/urbanRenewalDelivery.test.ts scripts/releaseEvidence.test.ts scripts/quarterlyData.test.ts scripts/rentalHousingServiceBusinesses.test.ts scripts/closure.test.mjs scripts/constructionPermits.test.ts",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
@@ -93,14 +99,22 @@
     "recharts": "^3.8.1"
   },
   "devDependencies": {
+    "@eslint/js": "10.0.1",
     "@types/node": "^22.15.30",
     "@types/react": "^19.1.8",
     "@types/react-dom": "^19.1.6",
     "@vitejs/plugin-react": "^4.5.1",
+    "dependency-cruiser": "17.4.3",
+    "eslint": "10.17.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "16.5.0",
+    "knip": "5.88.1",
     "playwright": "1.59.1",
+    "prettier": "3.10.3",
     "saxes": "6.0.0",
     "tsx": "^4.20.3",
     "typescript": "~5.8.3",
+    "typescript-eslint": "8.76.0",
     "vite": "^6.4.6"
   }
 }

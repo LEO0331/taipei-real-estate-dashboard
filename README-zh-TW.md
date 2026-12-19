@@ -66,7 +66,7 @@
 
 ## 本機開發
 
-需求：Node.js 22 與 npm。
+需求：Node.js 22.x（22.18 以上）與 npm。
 
 ```bash
 npm install
@@ -99,6 +99,7 @@ npm run data:convert
 
 ```bash
 npm ci
+npm run check:static
 npm audit
 npm run data:audit:urban-renewal-evidence
 npm run data:audit:construction-permits
@@ -109,6 +110,8 @@ npx playwright install chromium
 npm run test:browser -- --expected-sha "$(git rev-parse HEAD)"
 npm run test:browser:construction-permits
 ```
+
+執行 `npm run check:static` 可檢查 ESLint、Prettier、模組匯入限制及未使用的程式碼。修改原始碼後，請以 `npm run format -- <file>` 格式化該檔案。檔案內容變更後，原有的格式例外即失效。清理例外的指令請見 AGENTS.md。
 
 **Dashboard verification** 會在送往 `main` 的 PR 及合併佇列中執行，以唯讀權限查核已提交的資料，並測試本機正式版預覽，不會部署。首次通過後，請在 `main` 分支規則中將此檢查設為必要條件。工作流程本身不會阻擋合併。
 

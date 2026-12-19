@@ -67,7 +67,7 @@ Source availability and coverage vary by dataset. The dashboard preserves raw so
 
 ## Local development
 
-Requirements: Node.js 22 and npm.
+Requirements: Node.js 22.x (22.18 or newer) and npm.
 
 ```bash
 npm install
@@ -100,6 +100,7 @@ Keep `README.md`, `README-zh-TW.md`, `feature_list.json`, and `progress.md` alig
 
 ```bash
 npm ci
+npm run check:static
 npm audit
 npm run data:audit:urban-renewal-evidence
 npm run data:audit:construction-permits
@@ -110,6 +111,8 @@ npx playwright install chromium
 npm run test:browser -- --expected-sha "$(git rev-parse HEAD)"
 npm run test:browser:construction-permits
 ```
+
+Run `npm run check:static` to check ESLint, Prettier, import boundaries and unused code. Format changed source files with `npm run format -- <file>`. Existing formatting exceptions expire when the file changes. See AGENTS.md for cleanup commands.
 
 The **Dashboard verification** check runs on PRs targeting `main` and merge groups with read-only access. It validates committed inputs and tests the local production preview without deploying. After the first successful run, require this check in the branch rules for `main`. Workflow YAML alone does not block merges.
 
