@@ -1,15 +1,11 @@
+import { requiredPaths } from '../src/utils/datasetRegistry.ts';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { retainedSources, stageRetainedSource } from './retainedSource.ts';
-import {
-  buildReleaseManifest,
-  requiredJsonPaths,
-  validateConversionReport,
-  writeReleaseManifest,
-} from './verifyReleaseData.ts';
+import { buildReleaseManifest, validateConversionReport, writeReleaseManifest } from './verifyReleaseData.ts';
 
 const codeSha = '1'.repeat(40);
 const duplicateWarning = 'Duplicate year-branch-item row: 2017|古亭分處|小計';
@@ -29,7 +25,8 @@ async function fixture(t: { after: (fn: () => Promise<void>) => void }) {
     await mkdir(dirname(join(root, path)), { recursive: true });
     await writeFile(join(root, path), typeof content === 'string' ? content : JSON.stringify(content));
   }
-  await put('src/App.tsx', "loadJson<Fixture[]>('real-price-records.json');");
+  for (const path of requiredPaths) await put('public/data/' + path, {});
+  await put('public/data/building-use-permits/manifest.json', { chunks: [] });
   await put('public/data/real-price-records.json', [{ id: 'fixture' }]);
   await put('public/data/construction-permits/records.json', [{ id: 'construction-fixture' }]);
   await put('public/data/construction-permits/summary.json', { totalRecords: 1 });
@@ -123,9 +120,17 @@ test('release gate rejects missing runtime data and malformed JSON without repla
   const { root, put } = await fixture(t);
   await writeReleaseManifest({ root, codeSha });
   const before = await readFile(join(root, 'public/release-manifest.json'), 'utf8');
-  await put('src/App.tsx', "loadJson('missing.json');");
-  await assert.rejects(writeReleaseManifest({ root, codeSha }), /Missing application data: missing.json/);
-  await put('src/App.tsx', "loadJson('real-price-records.json');");
+  for (const file of [
+    'real-price-records.json',
+    'metro-engineering-milestones/metadata.json',
+    'municipal-public-land-inventory/records.json',
+  ]) {
+    const path = 'public/data/' + file;
+    const original = await readFile(join(root, path), 'utf8');
+    await rm(join(root, path));
+    await assert.rejects(writeReleaseManifest({ root, codeSha }), { message: 'Missing application data: ' + file });
+    await put(path, original);
+  }
   await put('public/data/real-price-records.json', '{invalid');
   await assert.rejects(writeReleaseManifest({ root, codeSha }), /Malformed JSON/);
   assert.equal(await readFile(join(root, 'public/release-manifest.json'), 'utf8'), before);
@@ -165,14 +170,6 @@ test('release gate validates dynamic permit chunk paths/counts and requires an e
   await put('public/data/building-use-permits/chunks/one.json', [{ id: 1 }]);
   await assert.rejects(buildReleaseManifest({ root, codeSha }), /inconsistent permit chunk/);
   await assert.rejects(buildReleaseManifest({ root, codeSha: 'main' }), /exact 40-character/);
-  assert.deepEqual(requiredJsonPaths("loadJson<T>('one.json'); loadJson<T>(dynamic);"), [
-    'construction-permits/metadata.json',
-    'construction-permits/records.json',
-    'construction-permits/summary.json',
-    'conversion-report.json',
-    'one.json',
-    'urban-renewal-decision/snapshot.json',
-  ]);
 });
 
 test('release requires lazy construction inputs and consistent record counts', async (t) => {

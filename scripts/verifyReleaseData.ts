@@ -3,39 +3,13 @@ import { execFileSync } from 'node:child_process';
 import { lstat, mkdir, readFile, readdir, rename, writeFile } from 'node:fs/promises';
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import ts from 'typescript';
+import { requiredPaths } from '../src/utils/datasetRegistry.ts';
 import { retainedSources, verifyLocalCsv } from './retainedSource.ts';
 
 const sha256 = (value: Buffer) => createHash('sha256').update(value).digest('hex');
 const object = (value: unknown): value is Record<string, unknown> =>
   !!value && typeof value === 'object' && !Array.isArray(value);
 const date = (value: unknown) => typeof value === 'string' && Number.isFinite(Date.parse(value));
-
-/** Read the live application's literal loader targets instead of maintaining a second catalogue. */
-export function requiredJsonPaths(source: string): string[] {
-  const ast = ts.createSourceFile('App.tsx', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
-  // Lazy modules fetch outside App.tsx; keep their required release inputs explicit.
-  const paths = new Set([
-    'conversion-report.json',
-    'urban-renewal-decision/snapshot.json',
-    'construction-permits/records.json',
-    'construction-permits/summary.json',
-    'construction-permits/metadata.json',
-  ]);
-  function visit(node: ts.Node) {
-    if (
-      ts.isCallExpression(node) &&
-      ts.isIdentifier(node.expression) &&
-      node.expression.text === 'loadJson' &&
-      node.arguments[0] &&
-      ts.isStringLiteral(node.arguments[0])
-    )
-      paths.add(node.arguments[0].text);
-    ts.forEachChild(node, visit);
-  }
-  visit(ast);
-  return [...paths].sort();
-}
 
 export function validateConversionReport(value: unknown) {
   if (
@@ -120,8 +94,7 @@ export async function buildReleaseManifest(options: { root?: string; dataDirecto
     }
     dataFiles.push({ path, bytes: content.length, sha256: sha256(content) });
   }
-  const required = requiredJsonPaths(await readFile(join(root, 'src/App.tsx'), 'utf8'));
-  for (const path of required)
+  for (const path of requiredPaths)
     if (!values.has(safeDataPath(path))) throw new Error(`Missing application data: ${path}`);
   const constructionRecords = values.get('construction-permits/records.json');
   const constructionSummary = values.get('construction-permits/summary.json');

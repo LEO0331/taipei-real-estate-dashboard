@@ -3,7 +3,15 @@
 ## Current State
 
 **Last Updated:** 2026-12-19 Asia/Taipei
-**Active Feature:** feat-034 — Static analysis in pull requests (in review).
+**Active Feature:** feat-035 — Typed dashboard dataset registry (in review).
+**Branch:** `codex/pr4-dataset-registry` from `0a24940`.
+
+The registry in src/utils/datasetRegistry.ts owns navigation, static release requirements and offline policy. Run npm run registry:sync after changing the install list. The service worker remains standalone. Existing lazy components can still construct URLs locally, so review their inputs when adding a view. Dynamic permit chunks continue to use the manifest.
+
+Compared against the previous catalogue and service worker. All 48 bilingual entries, order, keywords, five groups and 102 install paths match. The release gate checks 106 static inputs, including four outside the install list. Node 22 passed static checks, 104 tests and the production build. Worker regeneration was idempotent. Release validation saw 751 JSON files and four existing warnings. No published data changes.
+
+## Previous work (PR #26, merged)
+**Feature:** feat-034 — Static analysis in pull requests.
 **Branch:** `codex/pr3-static-analysis` from `94694d8`.
 
 Dashboard verification runs npm run check:static after npm ci. ESLint includes Hooks checks. Dependency-cruiser checks imports and cycles. Knip and Prettier retain 37 existing findings and 160 unformatted files respectively. See AGENTS.md to prune resolved exceptions. Review baseline changes alongside code changes.

@@ -1,3 +1,13 @@
+import {
+  dashboardModules,
+  navigationCategories,
+  type NavigationCategory,
+  type LocalizedText,
+  type DashboardModule,
+  type DatasetPath,
+  type TabId,
+  isTabId,
+} from './utils/datasetRegistry';
 import { latestMarketRows } from './utils/quarterlyMarket';
 import { csvCell } from './utils/csv';
 import { Component, lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -202,9 +212,12 @@ type DataBundle = {
   municipalIdlePropertyLeaseTenderSummary: MunicipalIdlePropertyLeaseTenderSummary;
 };
 
+function selectDashboardTab(detail: TabId) {
+  window.dispatchEvent(new CustomEvent('set-dashboard-tab', { detail }));
+}
 const colors = ['#b24738', '#356f9d', '#737d68', '#c58a43', '#775f86', '#408579'];
 const base = import.meta.env.BASE_URL;
-const loadJson = <T,>(name: string, signal?: AbortSignal) =>
+const loadJson = <T,>(name: DatasetPath | `building-use-permits/${string}`, signal?: AbortSignal) =>
   fetch(`${base}data/${name}`, { signal }).then((response) => {
     if (!response.ok) throw new Error(`${response.status} ${name}`);
     return response.json() as Promise<T>;
@@ -528,10 +541,7 @@ function MarketOverview({ data, language }: { data: DataBundle; language: Langua
               },
             ]}
           />
-          <button
-            className="link-button"
-            onClick={() => window.dispatchEvent(new CustomEvent('set-dashboard-tab', { detail: 3 }))}
-          >
+          <button className="link-button" onClick={() => selectDashboardTab(3)}>
             {language === 'zh' ? '查看住宅租金' : 'View residential rent'}
           </button>
         </section>
@@ -560,10 +570,7 @@ function MarketOverview({ data, language }: { data: DataBundle; language: Langua
               },
             ]}
           />
-          <button
-            className="link-button"
-            onClick={() => window.dispatchEvent(new CustomEvent('set-dashboard-tab', { detail: 1 }))}
-          >
+          <button className="link-button" onClick={() => selectDashboardTab(1)}>
             {language === 'zh' ? '查看房價指數' : 'View price index'}
           </button>
         </section>
@@ -600,10 +607,7 @@ function MarketOverview({ data, language }: { data: DataBundle; language: Langua
               ? '以實價登錄資料庫為基礎之趨勢指標；不代表個別住宅估價、實際成交價格、交易建議或價格預測。'
               : 'A real-price-registration-based trend indicator; not individual appraisal, actual transaction price, transaction advice, or price forecast.'}
           </p>
-          <button
-            className="link-button"
-            onClick={() => window.dispatchEvent(new CustomEvent('set-dashboard-tab', { detail: 2 }))}
-          >
+          <button className="link-button" onClick={() => selectDashboardTab(2)}>
             {language === 'zh' ? '查看住宅季指數' : 'View quarterly price index'}
           </button>
         </section>
@@ -636,10 +640,7 @@ function MarketOverview({ data, language }: { data: DataBundle; language: Langua
               },
             ]}
           />
-          <button
-            className="link-button"
-            onClick={() => window.dispatchEvent(new CustomEvent('set-dashboard-tab', { detail: 4 }))}
-          >
+          <button className="link-button" onClick={() => selectDashboardTab(4)}>
             {language === 'zh' ? '查看商辦租金' : 'View office rent'}
           </button>
         </section>
@@ -669,10 +670,7 @@ function MarketOverview({ data, language }: { data: DataBundle; language: Langua
               ? '所得資料僅作為負擔能力與社會經濟背景，不代表估價、稅務、投資、貸款、財務建議或市場預測。'
               : 'Income data is affordability and socioeconomic context only, not appraisal, tax, investment, lending, financial advice, or market prediction.'}
           </p>
-          <button
-            className="link-button"
-            onClick={() => window.dispatchEvent(new CustomEvent('set-dashboard-tab', { detail: 11 }))}
-          >
+          <button className="link-button" onClick={() => selectDashboardTab(11)}>
             {language === 'zh' ? '查看所得收入' : 'View income context'}
           </button>
         </section>
@@ -699,10 +697,7 @@ function MarketOverview({ data, language }: { data: DataBundle; language: Langua
               ? '年度CPI僅作為物價、所得、租金與居住負擔背景，不代表個人通膨、即時價格、房價或租金預測。'
               : 'Annual CPI is price, income, rent, and housing-affordability context only; not personal inflation, realtime prices, or housing/rent forecasts.'}
           </p>
-          <button
-            className="link-button"
-            onClick={() => window.dispatchEvent(new CustomEvent('set-dashboard-tab', { detail: 12 }))}
-          >
+          <button className="link-button" onClick={() => selectDashboardTab(12)}>
             {language === 'zh' ? '查看物價年指數' : 'View annual CPI'}
           </button>
         </section>
@@ -732,10 +727,7 @@ function MarketOverview({ data, language }: { data: DataBundle; language: Langua
               ? '年度售電量僅供城市用電、公共設施需求與經濟活動背景，不代表即時用電、個別建物用電、電價、停電風險或碳排放。'
               : 'Annual electricity sales are city electricity, infrastructure demand, and economic-activity context only; not realtime demand, building-level use, prices, outage risk, or emissions.'}
           </p>
-          <button
-            className="link-button"
-            onClick={() => window.dispatchEvent(new CustomEvent('set-dashboard-tab', { detail: 13 }))}
-          >
+          <button className="link-button" onClick={() => selectDashboardTab(13)}>
             {language === 'zh' ? '查看臺北市售電量' : 'View electricity sales'}
           </button>
         </section>
@@ -767,10 +759,7 @@ function MarketOverview({ data, language }: { data: DataBundle; language: Langua
               ? '土地使用管制資料為行政區與分區層級彙整，不代表個別土地、地號、建物或基地之正式管制證明、建築許可、開發權利或估價結果。'
               : 'Land-use control data is district- and zoning-level summary data, not an official control certificate, building permit, development right, or appraisal for a specific parcel, cadastral number, building, or site.'}
           </p>
-          <button
-            className="link-button"
-            onClick={() => window.dispatchEvent(new CustomEvent('set-dashboard-tab', { detail: 9 }))}
-          >
+          <button className="link-button" onClick={() => selectDashboardTab(9)}>
             {language === 'zh' ? '查看土地使用管制' : 'View land-use control'}
           </button>
         </section>
@@ -804,10 +793,7 @@ function MarketOverview({ data, language }: { data: DataBundle; language: Langua
               ? '地價稅級距資料僅整理年度稅制公式與級距，不代表個別土地、所有權人或案件之正式應納稅額，也不構成稅務、法律、投資或申報建議。'
               : 'Land value tax bracket data only organizes annual tax schedules and formulas; it is not an official payable tax amount for a specific parcel, owner, or case, and is not tax, legal, investment, or filing advice.'}
           </p>
-          <button
-            className="link-button"
-            onClick={() => window.dispatchEvent(new CustomEvent('set-dashboard-tab', { detail: 10 }))}
-          >
+          <button className="link-button" onClick={() => selectDashboardTab(10)}>
             {language === 'zh' ? '查看地價稅級距' : 'View land value tax brackets'}
           </button>
         </section>
@@ -837,10 +823,7 @@ function MarketOverview({ data, language }: { data: DataBundle; language: Langua
               ? '僅供社會經濟背景觀察，不代表房價、租金、房貸壓力或財務建議。'
               : 'Socioeconomic context only; not prices, rents, mortgage stress, or financial advice.'}
           </p>
-          <button
-            className="link-button"
-            onClick={() => window.dispatchEvent(new CustomEvent('set-dashboard-tab', { detail: 14 }))}
-          >
+          <button className="link-button" onClick={() => selectDashboardTab(14)}>
             {language === 'zh' ? '查看動產質借' : 'View pledge loans'}
           </button>
         </section>
@@ -873,10 +856,7 @@ function MarketOverview({ data, language }: { data: DataBundle; language: Langua
               ? '動產擔保登記僅供融資與擔保背景觀察，不代表不動產抵押、房貸、信用評等、法律意見或即時權利狀態。'
               : 'Movable collateral records are financing and collateral context only, not real-estate mortgages, housing loans, credit ratings, legal advice, or real-time rights status.'}
           </p>
-          <button
-            className="link-button"
-            onClick={() => window.dispatchEvent(new CustomEvent('set-dashboard-tab', { detail: 15 }))}
-          >
+          <button className="link-button" onClick={() => selectDashboardTab(15)}>
             {language === 'zh' ? '查看動產擔保' : 'View movable collateral'}
           </button>
         </section>
@@ -7347,359 +7327,6 @@ function PublicWorksAwardDirectory({ language }: { language: Language }) {
   );
 }
 
-type NavigationCategory = 'market' | 'land' | 'city' | 'services' | 'tools';
-type LocalizedText = { zh: string; en: string };
-type DashboardModule = {
-  tab: number;
-  category: NavigationCategory;
-  label: LocalizedText;
-  keywords: string[];
-};
-
-const navigationCategories: Record<NavigationCategory, LocalizedText & { description: LocalizedText }> = {
-  market: {
-    zh: '\u5e02\u5834\u89c0\u5bdf',
-    en: 'Market insights',
-    description: {
-      zh: '\u623f\u50f9\u3001\u79df\u91d1\u8207\u4ea4\u6613\u8da8\u52e2',
-      en: 'Prices, rents, and transaction trends',
-    },
-  },
-  land: {
-    zh: '\u571f\u5730\u8207\u958b\u767c',
-    en: 'Land & development',
-    description: {
-      zh: '\u571f\u5730\u50f9\u503c\u3001\u7ba1\u5236\u8207\u958b\u767c\u7ba1\u7406',
-      en: 'Land values, controls, and development administration',
-    },
-  },
-  city: {
-    zh: '\u5c45\u4f4f\u8207\u57ce\u5e02',
-    en: 'Housing & city',
-    description: {
-      zh: '\u5c45\u4f4f\u3001\u4eba\u53e3\u8207\u57ce\u5e02\u751f\u6d3b\u8108\u7d61',
-      en: 'Housing, population, and urban context',
-    },
-  },
-  services: {
-    zh: '\u670d\u52d9\u8207\u516c\u5171\u7d00\u9304',
-    en: 'Services & public records',
-    description: {
-      zh: '\u5c08\u696d\u670d\u52d9\u3001\u516c\u5171\u8cc7\u7522\u8207\u5de5\u7a0b\u7d00\u9304',
-      en: 'Professional services, public assets, and project records',
-    },
-  },
-  tools: {
-    zh: '\u8cc7\u6599\u5de5\u5177',
-    en: 'Data tools',
-    description: {
-      zh: '\u8cc7\u6599\u67e5\u8a62\u3001\u65b9\u6cd5\u8207\u66f4\u65b0\u72c0\u614b',
-      en: 'Tables, methodology, and data status',
-    },
-  },
-};
-
-const dashboardModules: DashboardModule[] = [
-  {
-    tab: 46,
-    category: 'land',
-    label: { zh: '老舊建築與都市更新決策分析', en: 'Aging Buildings & Urban Renewal Decision Support' },
-    keywords: ['urban renewal', 'aging', 'evidence', 'review', '老屋', '都更', '查核'],
-  },
-  {
-    tab: 0,
-    category: 'market',
-    label: { zh: '\u5e02\u5834\u7e3d\u89bd', en: 'Market Overview' },
-    keywords: ['overview', 'market'],
-  },
-  {
-    tab: 1,
-    category: 'market',
-    label: { zh: '\u623f\u50f9\u6708\u6307\u6578', en: 'Monthly Price' },
-    keywords: ['price', 'monthly'],
-  },
-  {
-    tab: 2,
-    category: 'market',
-    label: { zh: '\u623f\u50f9\u5b63\u6307\u6578', en: 'Quarterly Price' },
-    keywords: ['price', 'quarterly'],
-  },
-  {
-    tab: 3,
-    category: 'market',
-    label: { zh: '\u4f4f\u5b85\u79df\u91d1', en: 'Residential Rent' },
-    keywords: ['rent', 'housing'],
-  },
-  {
-    tab: 4,
-    category: 'market',
-    label: { zh: '\u5546\u8fa6\u79df\u91d1', en: 'Office Rent' },
-    keywords: ['office', 'rent'],
-  },
-  {
-    tab: 5,
-    category: 'market',
-    label: { zh: '\u884c\u653f\u5340\u6bd4\u8f03', en: 'District Comparison' },
-    keywords: ['district', 'comparison'],
-  },
-  {
-    tab: 6,
-    category: 'market',
-    label: { zh: '\u6bcf\u5b63\u52d5\u614b', en: 'Quarterly Analysis' },
-    keywords: ['transactions', 'quarterly'],
-  },
-  {
-    tab: 7,
-    category: 'land',
-    label: { zh: '\u4f7f\u7528\u57f7\u7167', en: 'Use Permits' },
-    keywords: ['building', 'permit'],
-  },
-  {
-    tab: 47,
-    category: 'land',
-    label: { zh: '建造執照', en: 'Construction Permits' },
-    keywords: ['construction', 'building permit', 'development activity', '建造執照', '建照'],
-  },
-  {
-    tab: 8,
-    category: 'land',
-    label: { zh: '\u571f\u5730\u73fe\u503c', en: 'Land Value' },
-    keywords: ['land', 'assessed value'],
-  },
-  {
-    tab: 9,
-    category: 'land',
-    label: { zh: '\u571f\u5730\u4f7f\u7528\u7ba1\u5236', en: 'Land Use Control' },
-    keywords: ['zoning', 'control'],
-  },
-  {
-    tab: 10,
-    category: 'land',
-    label: { zh: '\u5730\u50f9\u7a05\u7d1a\u8ddd', en: 'Land Value Tax' },
-    keywords: ['tax', 'bracket'],
-  },
-  {
-    tab: 30,
-    category: 'land',
-    label: { zh: '\u516c\u544a\u5fb5\u6536\u6e05\u518a', en: 'Land Expropriation Registry' },
-    keywords: ['expropriation', 'registry'],
-  },
-  {
-    tab: 31,
-    category: 'land',
-    label: { zh: '\u5e02\u5730\u91cd\u5283\u6a19\u552e\u6210\u679c', en: 'Land Readjustment Sale Results' },
-    keywords: ['readjustment', 'sale'],
-  },
-  {
-    tab: 32,
-    category: 'land',
-    label: { zh: '\u7533\u5831\u5730\u50f9', en: 'Declared Land Values' },
-    keywords: ['declared', 'land value'],
-  },
-  {
-    tab: 33,
-    category: 'land',
-    label: { zh: '\u5f81\u6536\u88dc\u511f\u8cbb\u4fdd\u7ba1', en: 'Expropriation Compensation Custody' },
-    keywords: ['expropriation', 'custody'],
-  },
-  {
-    tab: 40,
-    category: 'land',
-    label: { zh: '\u90fd\u5e02\u66f4\u65b0\u76f8\u95dc\u6cd5\u898f', en: 'Urban Renewal Regulations' },
-    keywords: ['urban renewal', 'regulations', 'legal reference'],
-  },
-  {
-    tab: 41,
-    category: 'services',
-    label: {
-      zh: '\u81fa\u5317\u5e02\u5e02\u6709\u8ca1\u7522\u7e3d\u76ee\u9304',
-      en: 'Taipei Municipal Property Portfolio',
-    },
-    keywords: ['municipal property', 'public assets', 'portfolio'],
-  },
-  {
-    tab: 42,
-    category: 'market',
-    label: {
-      zh: '\u81fa\u5317\u5e02\u571f\u6728\u5de5\u7a0b\u7269\u50f9\u6307\u6578',
-      en: 'Taipei Civil Engineering Price Index',
-    },
-    keywords: ['construction costs', 'civil engineering', 'price index'],
-  },
-  {
-    tab: 43,
-    category: 'city',
-    label: { zh: '\u4f4e\u6536\u5165\u6236\u751f\u6d3b\u6276\u52a9', en: 'Low-Income Household Living Assistance' },
-    keywords: ['low income', 'living assistance', 'social welfare'],
-  },
-  {
-    tab: 44,
-    category: 'market',
-    label: { zh: '\u6377\u904b\u806f\u958b\u6a19\u552e', en: 'MRT Joint Development Auctions' },
-    keywords: ['mrt', 'joint development', 'auction', 'reserve price'],
-  },
-  {
-    tab: 45,
-    category: 'land',
-    label: { zh: '\u6377\u904b\u571f\u5730\u958b\u767c', en: 'MRT Land Development' },
-    keywords: ['mrt', 'metro', 'land development', 'development status', '捷運', '土地開發'],
-  },
-  {
-    tab: 36,
-    category: 'land',
-    label: { zh: '\u5730\u7c4d\u6e05\u7406\u50f9\u91d1\u4fdd\u7ba1', en: 'Cadastral Clearing Sale Proceeds' },
-    keywords: ['cadastral', 'clearing'],
-  },
-  {
-    tab: 38,
-    category: 'land',
-    label: { zh: '\u5730\u7c4d\u6e05\u7406\u958b\u6a19\u7d50\u679c', en: 'Cadastral Cleanup Auction Results' },
-    keywords: ['cadastral', 'auction'],
-  },
-  {
-    tab: 11,
-    category: 'city',
-    label: { zh: '\u6240\u5f97\u6536\u5165', en: 'Income' },
-    keywords: ['income', 'earnings'],
-  },
-  {
-    tab: 12,
-    category: 'city',
-    label: { zh: '\u6d88\u8cbb\u8005\u7269\u50f9', en: 'Consumer Prices' },
-    keywords: ['consumer', 'cpi'],
-  },
-  {
-    tab: 13,
-    category: 'city',
-    label: { zh: '\u7528\u96fb\u91cf', en: 'Electricity Sales' },
-    keywords: ['electricity', 'power'],
-  },
-  {
-    tab: 17,
-    category: 'city',
-    label: { zh: '\u793e\u6703\u4f4f\u5b85\u5de5\u7a0b\u9032\u5ea6', en: 'Social Housing Progress' },
-    keywords: ['social housing', 'construction'],
-  },
-  {
-    tab: 20,
-    category: 'city',
-    label: { zh: '\u4eba\u53e3\u5e74\u9f61\u8cc7\u6599', en: 'Demographic Context' },
-    keywords: ['population', 'demographic'],
-  },
-  {
-    tab: 24,
-    category: 'city',
-    label: { zh: '\u79df\u8cc3\u4f4f\u5b85\u670d\u52d9\u696d\u8005', en: 'Rental Housing Service Businesses' },
-    keywords: ['rental', 'housing service'],
-  },
-  {
-    tab: 35,
-    category: 'city',
-    label: {
-      zh: '\u57f7\u696d\u79df\u8cc3\u4f4f\u5b85\u670d\u52d9\u696d\u8005',
-      en: 'Active Rental Housing Service Providers',
-    },
-    keywords: ['active', 'rental'],
-  },
-  {
-    tab: 14,
-    category: 'services',
-    label: { zh: '\u52d5\u7522\u8cea\u501f', en: 'Pledge Loans' },
-    keywords: ['pledge', 'loan'],
-  },
-  {
-    tab: 15,
-    category: 'services',
-    label: { zh: '\u52d5\u7522\u64d4\u4fdd', en: 'Movable Collateral' },
-    keywords: ['collateral', 'secured transaction'],
-  },
-  {
-    tab: 16,
-    category: 'services',
-    label: { zh: '\u4e0d\u52d5\u7522\u7d93\u7d00\u696d\u88c1\u7f70', en: 'Broker Penalties' },
-    keywords: ['broker', 'penalty'],
-  },
-  {
-    tab: 18,
-    category: 'services',
-    label: {
-      zh: '\u5e02\u6709\u9592\u7f6e\u623f\u5730\u51fa\u79df\u62db\u6a19',
-      en: 'Municipal Idle Property Lease Tenders',
-    },
-    keywords: ['municipal', 'lease'],
-  },
-  {
-    tab: 19,
-    category: 'services',
-    label: { zh: '\u4fc3\u53c3\u6848\u4ef6\u7c3d\u7d04\u6982\u6cc1', en: 'Public-Private Partnership Contracts' },
-    keywords: ['ppp', 'contract'],
-  },
-  {
-    tab: 23,
-    category: 'services',
-    label: { zh: '市有公用土地清冊', en: 'Municipal Public-Use Land Inventory' },
-    keywords: ['municipal', 'public land'],
-  },
-  {
-    tab: 25,
-    category: 'services',
-    label: {
-      zh: '\u516c\u5171\u5de5\u7a0b\u5353\u8d8a\u734e\u5f97\u734e\u5de5\u7a0b',
-      en: 'Public Works Excellence Award Projects',
-    },
-    keywords: ['public works', 'award'],
-  },
-  {
-    tab: 26,
-    category: 'services',
-    label: { zh: '\u6377\u904b\u806f\u5408\u958b\u767c\u79df\u91d1', en: 'MRT Joint Development Rents' },
-    keywords: ['mrt', 'joint development'],
-  },
-  {
-    tab: 27,
-    category: 'services',
-    label: { zh: '\u4e0d\u52d5\u7522\u7d93\u7d00\u696d\u540d\u518a', en: 'Brokerage Business Directory' },
-    keywords: ['brokerage', 'directory'],
-  },
-  {
-    tab: 28,
-    category: 'services',
-    label: { zh: '\u4e0d\u52d5\u7522\u6d88\u8cbb\u722d\u8b70', en: 'Consumer Disputes' },
-    keywords: ['consumer', 'dispute'],
-  },
-  {
-    tab: 29,
-    category: 'services',
-    label: { zh: '\u4e0d\u52d5\u7522\u4f30\u50f9\u5e2b\u540d\u518a', en: 'Real Estate Appraisers' },
-    keywords: ['appraiser', 'directory'],
-  },
-  {
-    tab: 37,
-    category: 'services',
-    label: { zh: '\u6377\u904b\u5de5\u7a0b\u5927\u4e8b\u8a18', en: 'Metro Engineering Milestones' },
-    keywords: ['metro', 'milestone'],
-  },
-  { tab: 21, category: 'tools', label: { zh: '\u8cc7\u6599\u8868', en: 'Data Table' }, keywords: ['table', 'records'] },
-  {
-    tab: 22,
-    category: 'tools',
-    label: { zh: '\u8cc7\u6599\u8207\u65b9\u6cd5', en: 'Data Notes' },
-    keywords: ['method', 'source'],
-  },
-  {
-    tab: 34,
-    category: 'tools',
-    label: { zh: '\u53f0\u5317\u5e02\u6d88\u8cbb\u8005\u7269\u50f9\u8da8\u52e2', en: 'Taipei Consumer Price Trends' },
-    keywords: ['consumer', 'prices'],
-  },
-  {
-    tab: 39,
-    category: 'tools',
-    label: { zh: '\u8cc7\u6599\u72c0\u614b\u8207\u66f4\u65b0', en: 'Data Status & Coverage' },
-    keywords: ['freshness', 'coverage', 'update'],
-  },
-];
-
 function DashboardNavigator({
   language,
   tab,
@@ -7707,8 +7334,8 @@ function DashboardNavigator({
   explorerAction,
 }: {
   language: Language;
-  tab: number;
-  setTab: (tab: number) => void;
+  tab: TabId;
+  setTab: (tab: TabId) => void;
   explorerAction: ReactNode;
 }) {
   const [expandedCategory, setExpandedCategory] = useState<NavigationCategory | null>(null);
@@ -7915,7 +7542,7 @@ class ExplorerErrorBoundary extends Component<
 
 export default function App() {
   const [language, setLanguage] = useState<Language>('zh');
-  const [tab, setTab] = useState(0);
+  const [tab, setTab] = useState<TabId>(0);
   const [exploring, setExploring] = useState(false);
   const exploreButtonRef = useRef<HTMLButtonElement>(null);
   const dashboardMainRef = useRef<HTMLElement>(null);
@@ -7940,6 +7567,7 @@ export default function App() {
     requestAnimationFrame(() => exploreButtonRef.current?.focus());
   };
   const navigateFromExplorer = (nextTab: number) => {
+    if (!isTabId(nextTab)) return;
     setTab(nextTab);
     setExploring(false);
     requestAnimationFrame(() => dashboardMainRef.current?.focus());
@@ -8090,7 +7718,10 @@ export default function App() {
   }, [tab, publicLand]);
 
   useEffect(() => {
-    const listener = (event: Event) => setTab((event as CustomEvent<number>).detail);
+    const listener = (event: Event) => {
+      const target = (event as CustomEvent<unknown>).detail;
+      if (isTabId(target)) setTab(target);
+    };
     window.addEventListener('set-dashboard-tab', listener);
     return () => window.removeEventListener('set-dashboard-tab', listener);
   }, []);
@@ -8164,93 +7795,7 @@ export default function App() {
             </button>
           }
         />
-        <nav className="tabs" aria-label="Main sections">
-          {dashboardModules.slice(0, 0).map((_, index) => (
-            <button key={index} className={tab === index ? 'active' : ''} onClick={() => setTab(index)}>
-              {index}
-            </button>
-          ))}
-        </nav>
-        <nav className="tabs" aria-label="Rental housing directory">
-          <button className={tab === 24 ? 'active' : ''} onClick={() => setTab(24)}>
-            {language === 'zh' ? '租賃住宅服務業業者名冊' : 'Rental Housing Service Businesses'}
-          </button>
-        </nav>
-        <nav className="tabs" aria-label="Public works award directory">
-          <button className={tab === 25 ? 'active' : ''} onClick={() => setTab(25)}>
-            {language === 'zh' ? '公共工程卓越獎獲獎工程' : 'Public Works Excellence Award Projects'}
-          </button>
-        </nav>
-        <nav className="tabs" aria-label="MRT joint development rents">
-          <button className={tab === 26 ? 'active' : ''} onClick={() => setTab(26)}>
-            {language === 'zh' ? '捷運聯合開發大樓每坪每月租金' : 'MRT Joint Development Building Rents'}
-          </button>
-        </nav>
-        <nav className="tabs" aria-label="Real estate brokerage directory">
-          <button className={tab === 27 ? 'active' : ''} onClick={() => setTab(27)}>
-            {language === 'zh' ? '不動產經紀業業者名冊' : 'Real Estate Brokerage Business Directory'}
-          </button>
-        </nav>
-        <nav className="tabs" aria-label="Real estate consumer disputes">
-          <button className={tab === 28 ? 'active' : ''} onClick={() => setTab(28)}>
-            {language === 'zh' ? '不動產消費爭議案件處理資料' : 'Real Estate Consumer Dispute Records'}
-          </button>
-        </nav>
-        <nav className="tabs" aria-label="Real estate appraisers">
-          <button className={tab === 29 ? 'active' : ''} onClick={() => setTab(29)}>
-            {language === 'zh' ? '開業不動產估價師名冊' : 'Practicing Real Estate Appraiser Directory'}
-          </button>
-        </nav>
-        <nav className="tabs" aria-label="Announced land expropriation">
-          <button className={tab === 30 ? 'active' : ''} onClick={() => setTab(30)}>
-            {language === 'zh' ? '公告徵收清冊' : 'Announced Land Expropriation Registry'}
-          </button>
-        </nav>
-        <nav className="tabs" aria-label="Land readjustment sale results">
-          <button className={tab === 31 ? 'active' : ''} onClick={() => setTab(31)}>
-            {language === 'zh' ? '市地重劃區抵費地標售成果' : 'Land Readjustment Sale Results'}
-          </button>
-        </nav>
-        <nav className="tabs" aria-label="Declared land values">
-          <button className={tab === 32 ? 'active' : ''} onClick={() => setTab(32)}>
-            {language === 'zh' ? '申報地價' : 'Taipei Declared Land Values'}
-          </button>
-        </nav>
-        <nav className="tabs" aria-label="Expropriation custody">
-          <button className={tab === 33 ? 'active' : ''} onClick={() => setTab(33)}>
-            {language === 'zh' ? '一般徵收保管清冊統計' : 'General Expropriation Compensation Custody'}
-          </button>
-        </nav>
-        <nav className="tabs" aria-label="Consumer prices">
-          <button className={tab === 34 ? 'active' : ''} onClick={() => setTab(34)}>
-            {language === 'zh' ? '臺北市消費者物價趨勢' : 'Taipei Consumer Price Trends'}
-          </button>
-        </nav>
-        <nav className="tabs" aria-label="Active rental service providers">
-          <button className={tab === 35 ? 'active' : ''} onClick={() => setTab(35)}>
-            {language === 'zh' ? '執業中租服業者名冊' : 'Active Rental Housing Service Providers'}
-          </button>
-        </nav>
-        <nav className="tabs" aria-label="Cadastral clearing custody">
-          <button className={tab === 36 ? 'active' : ''} onClick={() => setTab(36)}>
-            {language === 'zh' ? '地籍清理標售價金保管款' : 'Cadastral Clearing Sale Proceeds in Custody'}
-          </button>
-        </nav>
-        <nav className="tabs" aria-label="Metro engineering milestones">
-          <button className={tab === 37 ? 'active' : ''} onClick={() => setTab(37)}>
-            {language === 'zh' ? '臺北捷運工程大事紀要' : 'Taipei Metro Engineering Milestones'}
-          </button>
-        </nav>
-        <nav className="tabs" aria-label="Cadastral cleanup land auction results">
-          <button className={tab === 38 ? 'active' : ''} onClick={() => setTab(38)}>
-            {language === 'zh' ? '地籍清理公告開標結果土地清冊' : 'Cadastral Cleanup Land Auction Results'}
-          </button>
-        </nav>
-        <nav className="tabs" aria-label="Data freshness">
-          <button className={tab === 39 ? 'active' : ''} onClick={() => setTab(39)}>
-            {language === 'zh' ? '資料狀態與更新期間' : 'Data Status & Coverage'}
-          </button>
-        </nav>
+
         <main ref={dashboardMainRef} tabIndex={-1}>
           {tab === 47 && (
             <Suspense

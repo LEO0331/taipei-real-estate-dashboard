@@ -1,32 +1,27 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import vm from 'node:vm';
-import ts from 'typescript';
+import {
+  dashboardModules as modules,
+  navigationCategories as categories,
+  requiredPaths,
+  isTabId,
+  precachePaths,
+} from './utils/datasetRegistry';
 import { filterExplorerGroups } from './explorerModel';
-
-// Read the dashboard's actual catalogue rather than keeping a second copy in tests.
 const source = readFileSync(new URL('./App.tsx', import.meta.url), 'utf8');
-const ast = ts.createSourceFile('App.tsx', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
-function initializer(name: string): string {
-  for (const statement of ast.statements) {
-    if (ts.isVariableStatement(statement)) {
-      const declaration = statement.declarationList.declarations.find((item) => item.name.getText(ast) === name);
-      if (declaration?.initializer) return declaration.initializer.getText(ast);
-    }
-  }
-  throw new Error(`Missing catalogue declaration ${name}`);
-}
-const categories = vm.runInNewContext(`(${initializer('navigationCategories')})`) as Record<
-  string,
-  { zh: string; en: string; description: { zh: string; en: string } }
->;
-const modules = vm.runInNewContext(`(${initializer('dashboardModules')})`) as Array<{
-  tab: number;
-  category: string;
-  label: { zh: string; en: string };
-  keywords: string[];
-}>;
+
+test('static data files have a single owner and a safe relative path', () => {
+  assert.equal(new Set(requiredPaths).size, requiredPaths.length);
+  for (const file of requiredPaths) assert.match(file, /^(?:[a-z0-9-]+\/)*[a-z0-9-]+(?:\.[a-z0-9-]+)*\.json$/);
+  assert.ok(requiredPaths.includes('municipal-public-land-inventory/records.json'));
+  assert.ok(!precachePaths.includes('municipal-public-land-inventory/records.json'));
+  assert.ok(!precachePaths.includes('building-use-permits/detail-index.json'));
+});
+test('external tab selections must match a registered numeric ID', () => {
+  for (const { tab } of modules) assert.ok(isTabId(tab));
+  for (const invalid of [-1, 0.5, '0', NaN, null, undefined, {}, 9999]) assert.equal(isTabId(invalid), false);
+});
 const groups = Object.entries(categories).map(([id, category]) => ({
   id,
   title: category.en,

@@ -1,3 +1,4 @@
+import { precachePaths } from '../src/utils/datasetRegistry.ts';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
@@ -45,6 +46,13 @@ test('service worker installs the Pages snapshot and revalidates cached evidence
     },
   });
   await installation;
+  assert.deepEqual(
+    Array.from(installedPaths)
+      .filter((path) => path.startsWith('./data/'))
+      .sort(),
+    precachePaths.map((path) => './data/' + path).sort(),
+    'Run npm run registry:sync to refresh the worker',
+  );
   assert.ok(installedPaths.includes('./data/urban-renewal-decision/snapshot.json'));
   cache.set(path, new Response('{"snapshotId":"old-version"}'));
   const fetchSnapshot = async () => {

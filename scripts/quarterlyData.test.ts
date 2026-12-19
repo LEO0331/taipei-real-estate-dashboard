@@ -1,3 +1,4 @@
+import { freshnessEntries } from '../src/utils/datasetFreshness.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cp, mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
@@ -427,8 +428,10 @@ test('deployment uses committed data and freshness/market charts consume dynamic
   assert.match(deploy, /npm run release:verify/);
   const app = await readFile('src/App.tsx', 'utf8');
   assert.match(app, /latestMarketRows\(data.quarterly\)/);
-  const freshness = await readFile('src/DataFreshness.tsx', 'utf8');
-  assert.match(freshness, /quarterly-market-summary.json.*s.latestQuarter/);
+  const quarterly = freshnessEntries.find((entry) => entry.path === 'quarterly-market-summary.json');
+  assert.ok(quarterly);
+  assert.equal(quarterly.coverage({ latestQuarter: '2026-Q2' }), '2026-Q2');
+  assert.equal(quarterly.coverage({}), null);
 });
 
 test('apply failure restores earlier files even when restoring the failed path also fails', async () => {
