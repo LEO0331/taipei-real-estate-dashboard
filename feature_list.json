@@ -349,8 +349,18 @@
       "dependencies": [
         "feat-032"
       ],
+      "status": "complete",
+      "evidence": "Merged PR #26. Local static checks passed across 190 modules. Each check rejected a temporary invalid fixture. 102 tests and production build passed. See AGENTS.md for exception cleanup."
+    },
+    {
+      "id": "feat-035",
+      "name": "Typed dashboard dataset registry",
+      "description": "Share numeric navigation IDs, bilingual labels, static release files and worker install policy across the app and verification tools.",
+      "dependencies": [
+        "feat-034"
+      ],
       "status": "in_progress",
-      "evidence": "Local static checks passed across 190 modules. Each check rejected a temporary invalid fixture. 102 tests and production build passed. See AGENTS.md for exception cleanup."
+      "evidence": "Compared 48 targets and 102 precached paths with main. Release validation checked 106 required static inputs across 751 JSON files with four existing warnings. Node 22 passed static checks, 104 tests and the production build. Worker regeneration was idempotent."
     }
   ]
 }

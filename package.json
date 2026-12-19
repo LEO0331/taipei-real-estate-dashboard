@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "registry:sync": "node --import tsx scripts/syncWorker.ts",
     "lint": "eslint src scripts vite.config.ts public/sw.js eslint.config.mjs .dependency-cruiser.cjs --max-warnings 0",
     "format:check": "node scripts/checkStaticDebt.mjs format",
     "format": "prettier --write",
