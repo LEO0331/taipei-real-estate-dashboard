@@ -114,7 +114,16 @@ self.addEventListener('install', (event) => {
 });
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((key) => key.startsWith('taipei-dashboard-') && key !== CACHE).map((key) => caches.delete(key)))).then(() => self.clients.claim()));
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(
+          keys.filter((key) => key.startsWith('taipei-dashboard-') && key !== CACHE).map((key) => caches.delete(key)),
+        ),
+      )
+      .then(() => self.clients.claim()),
+  );
 });
 
 self.addEventListener('fetch', (event) => {
@@ -124,23 +133,33 @@ self.addEventListener('fetch', (event) => {
     return;
   }
   const requestUrl = new URL(event.request.url);
-  if (requestUrl.origin === self.location.origin && requestUrl.pathname.includes('/data/') && requestUrl.pathname.endsWith('.json')) {
-    event.respondWith(fetch(event.request).then(async (response) => {
-      if (response.ok) {
+  if (
+    requestUrl.origin === self.location.origin &&
+    requestUrl.pathname.includes('/data/') &&
+    requestUrl.pathname.endsWith('.json')
+  ) {
+    event.respondWith(
+      fetch(event.request)
+        .then(async (response) => {
+          if (response.ok) {
+            const cache = await caches.open(CACHE);
+            cache.put(event.request, response.clone());
+          }
+          return response;
+        })
+        .catch(async () => (await caches.match(event.request)) ?? Response.error()),
+    );
+    return;
+  }
+  event.respondWith(
+    caches.match(event.request).then(async (cached) => {
+      if (cached) return cached;
+      const response = await fetch(event.request);
+      if (response.ok && new URL(event.request.url).origin === self.location.origin) {
         const cache = await caches.open(CACHE);
         cache.put(event.request, response.clone());
       }
       return response;
-    }).catch(async () => (await caches.match(event.request)) ?? Response.error()));
-    return;
-  }
-  event.respondWith(caches.match(event.request).then(async (cached) => {
-    if (cached) return cached;
-    const response = await fetch(event.request);
-    if (response.ok && new URL(event.request.url).origin === self.location.origin) {
-      const cache = await caches.open(CACHE);
-      cache.put(event.request, response.clone());
-    }
-    return response;
-  }));
+    }),
+  );
 });

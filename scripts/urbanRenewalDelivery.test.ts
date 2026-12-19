@@ -10,28 +10,51 @@ test('service worker installs the Pages snapshot and revalidates cached evidence
   let failNetwork = false;
   const origin = 'https://example.test';
   const path = `${origin}/taipei-real-estate-dashboard/data/urban-renewal-decision/snapshot.json`;
-  const key = (request: string | Request) => typeof request === 'string' ? request : request.url;
+  const key = (request: string | Request) => (typeof request === 'string' ? request : request.url);
   runInNewContext(await readFile('public/sw.js', 'utf8'), {
-    URL, Response,
-    self: { location: { origin }, addEventListener: (name: string, handler: (event: any) => void) => handlers.set(name, handler), skipWaiting: () => {}, clients: { claim: () => {} } },
+    URL,
+    Response,
+    self: {
+      location: { origin },
+      addEventListener: (name: string, handler: (event: any) => void) => handlers.set(name, handler),
+      skipWaiting: () => {},
+      clients: { claim: () => {} },
+    },
     caches: {
       open: async () => ({
-        addAll: async (paths: string[]) => { installedPaths = paths; },
-        put: async (request: Request, response: Response) => { cache.set(key(request), response); },
+        addAll: async (paths: string[]) => {
+          installedPaths = paths;
+        },
+        put: async (request: Request, response: Response) => {
+          cache.set(key(request), response);
+        },
       }),
       match: async (request: Request) => cache.get(key(request))?.clone(),
-      keys: async () => [], delete: async () => true,
+      keys: async () => [],
+      delete: async () => true,
     },
-    fetch: async () => { if (failNetwork) throw new Error('offline'); return new Response('{"snapshotId":"new-version"}', { status: 200 }); },
+    fetch: async () => {
+      if (failNetwork) throw new Error('offline');
+      return new Response('{"snapshotId":"new-version"}', { status: 200 });
+    },
   });
   let installation: Promise<void> | undefined;
-  handlers.get('install')!({ waitUntil: (promise: Promise<void>) => { installation = promise; } });
+  handlers.get('install')!({
+    waitUntil: (promise: Promise<void>) => {
+      installation = promise;
+    },
+  });
   await installation;
   assert.ok(installedPaths.includes('./data/urban-renewal-decision/snapshot.json'));
   cache.set(path, new Response('{"snapshotId":"old-version"}'));
   const fetchSnapshot = async () => {
     let response: Promise<Response> | undefined;
-    handlers.get('fetch')!({ request: new Request(path), respondWith: (promise: Promise<Response>) => { response = promise; } });
+    handlers.get('fetch')!({
+      request: new Request(path),
+      respondWith: (promise: Promise<Response>) => {
+        response = promise;
+      },
+    });
     assert.ok(response);
     return (await response).json();
   };
