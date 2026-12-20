@@ -3,7 +3,15 @@
 ## Current State
 
 **Last Updated:** 2026-12-20 Asia/Taipei
-**Active Feature:** feat-036 — Dashboard feature modules and isolated loading (in review).
+**Active Feature:** feat-037 — Property and mutation testing (in review).
+**Branch:** `codex/pr6-property-mutation-tests` from `ba5e83f`.
+
+Six seeded fast-check properties exercise filters, stable sorting, CSV quoting and formula handling, quarterly aggregation and ROC dates. Missing quarter labels previously displaced valid periods. Only YYYY-Q1 through YYYY-Q4 labels now participate. The published summary matches a fresh aggregation. Quarterly test directories are removed on teardown to prevent disk exhaustion.
+
+Local Node 24 passed 112 tests and the production build. Release validation checked 751 JSON files with four existing warnings. Stryker killed 66 of 67 mutations on CSV and quarterly logic (98.51%). The remaining comparison mutant assigns the same label again on equality. The PR check requires 95% and retains its JSON report for seven days. No source datasets or published JSON changed.
+
+## Previous work (PR #28, merged)
+**Feature:** feat-036 — Dashboard feature modules and isolated loading.
 **Branch:** `codex/pr5-dashboard-modules` from `46e6e95`.
 
 Extracted 26 views, navigation, shared presentation and request handling under src/features. The overview now loads only its summary. Reopening a view can refetch its data. Public land preserves its first-visit and retry behavior. Existing worker precaching and published data are unchanged. Row and summary checks validate the outer JSON shape only.

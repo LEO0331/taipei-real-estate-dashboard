@@ -106,6 +106,7 @@ npm run data:audit:urban-renewal-evidence
 npm run data:audit:construction-permits
 npm run release:verify
 npm test
+npm run test:mutation
 npm run build
 npx playwright install chromium
 npm run test:browser -- --expected-sha "$(git rev-parse HEAD)"
@@ -113,6 +114,8 @@ npm run test:browser:construction-permits
 ```
 
 Run `npm run check:static` to check ESLint, Prettier, import boundaries and unused code. Format changed source files with `npm run format -- <file>`. Existing formatting exceptions expire when the file changes. See AGENTS.md for cleanup commands.
+
+`npm test` includes the fast-check properties. Run `npm run test:property` for just those suites. The seed is fixed at 20261220. To replay a shrunk failure, add the reported `path` to that property’s options and keep the seed. PR verification also runs `npm run test:mutation` against CSV exports and quarterly aggregation. Stryker fails below 95% and writes `.cache/mutation/report.json`. CI retains the report for seven days.
 
 Register each tab and its static JSON inputs in `src/utils/datasetRegistry.ts`. Release checks require both `precache` and `runtime` files. Only `precache` files are installed by the service worker. Run `npm run registry:sync` after changing that list and commit the resulting `public/sw.js`. Coverage rules in `src/utils/datasetFreshness.ts` use registered paths. Dynamic building permit chunks remain manifest-driven.
 

@@ -38,6 +38,16 @@ jobs:
         run: npm run release:verify
       - name: Run tests, TypeScript and production build
         run: bash ./init.sh
+      - name: Check mutations in CSV and quarterly summaries
+        run: npm run test:mutation
+      - name: Save mutation report
+        if: always() && hashFiles('.cache/mutation/report.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: mutation-report-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .cache/mutation/report.json
+          include-hidden-files: true
+          retention-days: 7
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Check local dashboard and release identity
