@@ -1,0 +1,21 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "mutate": ["src/utils/csv.ts", "src/utils/quarterlyMarket.ts"],
+  "ignorePatterns": [
+    "data/**",
+    "public/**",
+    "dist/**",
+    ".cache/**",
+    ".codex/**",
+    "docs/**",
+    "scripts/**",
+    "**/*.tsbuildinfo"
+  ],
+  "commandRunner": { "command": "node --import tsx --test src/marketExport.property.test.ts" },
+  "coverageAnalysis": "off",
+  "concurrency": 2,
+  "timeoutMS": 10000,
+  "reporters": ["clear-text", "json"],
+  "jsonReporter": { "fileName": ".cache/mutation/report.json" },
+  "thresholds": { "high": 95, "low": 90, "break": 95 }
+}

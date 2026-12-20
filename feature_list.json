@@ -369,8 +369,18 @@
       "dependencies": [
         "feat-035"
       ],
+      "status": "complete",
+      "evidence": "Merged PR #28. Local Node 24 passed 104 tests, static checks and production build. Browser regression coverage added for startup requests, invalid responses, retry and switching from a failed view. See PR checks."
+    },
+    {
+      "id": "feat-037",
+      "name": "Seeded property and mutation tests",
+      "description": "Exercise price filters, district sorting, ROC dates, CSV exports and quarterly summaries with generated inputs. Gate CSV and quarterly mutations in PR verification.",
+      "dependencies": [
+        "feat-036"
+      ],
       "status": "in_progress",
-      "evidence": "Local Node 24 passed 104 tests, static checks and production build. Browser regression coverage added for startup requests, invalid responses, retry and switching from a failed view. See PR checks."
+      "evidence": "112 tests and production build passed. Invalid and missing quarter labels no longer displace valid quarters. Published summary matches the recomputed result. Stryker killed 66/67 mutations with one equivalent comparison remaining."
     }
   ]
 }

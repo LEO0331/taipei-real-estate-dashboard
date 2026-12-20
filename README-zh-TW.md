@@ -105,6 +105,7 @@ npm run data:audit:urban-renewal-evidence
 npm run data:audit:construction-permits
 npm run release:verify
 npm test
+npm run test:mutation
 npm run build
 npx playwright install chromium
 npm run test:browser -- --expected-sha "$(git rev-parse HEAD)"
@@ -112,6 +113,8 @@ npm run test:browser:construction-permits
 ```
 
 執行 `npm run check:static` 可檢查 ESLint、Prettier、模組匯入限制及未使用的程式碼。修改原始碼後，請以 `npm run format -- <file>` 格式化該檔案。檔案內容變更後，原有的格式例外即失效。清理例外的指令請見 AGENTS.md。
+
+`npm test` 包含 fast-check 性質測試，也可用 `npm run test:property` 單獨執行。亂數種子固定為 20261220。若要重現縮減後的失敗案例，請保留種子並將錯誤訊息中的 `path` 加入該測試的選項。PR 驗證另執行 `npm run test:mutation`，針對 CSV 匯出及季度統計進行突變測試。Stryker 分數低於 95% 時驗證失敗。報告位於 `.cache/mutation/report.json`，CI 保留七天。
 
 請在 `src/utils/datasetRegistry.ts` 登錄各分頁及其使用的靜態 JSON。發布時會檢查 `precache` 與 `runtime` 兩類檔案，Service Worker 安裝時只會預先快取 `precache` 清單。修改清單後請執行 `npm run registry:sync`，並一併提交產生的 `public/sw.js`。資料涵蓋期間的判讀規則位於 `src/utils/datasetFreshness.ts`，路徑須先登錄。建築使用執照的分片檔仍依清單動態載入。
 

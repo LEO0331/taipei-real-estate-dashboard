@@ -8,3 +8,4 @@ data/raw/cadastral-cleanup-land-auction-results.csv
 .omx
 .cache/
 public/release-manifest.json
+.stryker-tmp/

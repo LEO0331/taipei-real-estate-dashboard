@@ -1,7 +1,7 @@
 import { freshnessEntries } from '../src/utils/datasetFreshness.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cp, mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import {
@@ -35,7 +35,7 @@ import {
   type Finding,
 } from './monitorQuarterlyData.ts';
 import { applyStagedFiles, stageImport } from './stageQuarterlyData.ts';
-import { latestMarketRows } from '../src/utils/quarterlyMarket.ts';
+import { latestMarketRows, marketSummary } from '../src/utils/quarterlyMarket.ts';
 
 const liveManifest = await readManifest();
 // Synthetic tests pin the retained initial fixture, so a real approved update needs no test edits.
@@ -169,9 +169,10 @@ test('office CSV accepts only the reviewed trailing blank-cell footer pair', asy
   );
 });
 
-test('monthly price summary preserves unrelated overview datasets during refresh', async () => {
+test('monthly price summary preserves unrelated overview datasets during refresh', async (t) => {
   await mkdir('.cache', { recursive: true });
   const root = await mkdtemp(resolve('.cache/monthly-summary-test-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
   await mkdir(join(root, 'public/data'), { recursive: true });
   for (const name of ['real-price-records.json', 'residential-price-monthly-index-records.json']) {
     await cp(join('public/data', name), join(root, 'public/data', name));
@@ -311,9 +312,10 @@ test('new-quarter series, latest snapshots, ranks and premiums use existing summ
   assert.equal(o.latestByCategory.length, 2);
   assert.ok(o.latestMajorRoadPremium);
 });
-test('staging executes existing converters for all four datasets; failed imports preserve approved bytes', async () => {
+test('staging executes existing converters for all four datasets; failed imports preserve approved bytes', async (t) => {
   await mkdir('.cache', { recursive: true });
   const root = await mkdtemp(resolve('.cache/quarterly-test-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
   await cp('public/data', join(root, 'public/data'), { recursive: true });
   await mkdir(join(root, 'data'), { recursive: true });
   await writeFile(join(root, manifestPath), JSON.stringify(manifest));
@@ -390,8 +392,9 @@ test('staging executes existing converters for all four datasets; failed imports
   }
 });
 
-test('explicit apply preserves raw history, rejects unreviewed revisions and detects edited approved bytes', async () => {
+test('explicit apply preserves raw history, rejects unreviewed revisions and detects edited approved bytes', async (t) => {
   const root = await mkdtemp(resolve('.cache/quarterly-apply-test-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
   await cp('public/data', join(root, 'public/data'), { recursive: true });
   await mkdir(join(root, 'data'), { recursive: true });
   await writeFile(join(root, manifestPath), JSON.stringify(manifest));
@@ -434,8 +437,9 @@ test('deployment uses committed data and freshness/market charts consume dynamic
   assert.equal(quarterly.coverage({}), null);
 });
 
-test('apply failure restores earlier files even when restoring the failed path also fails', async () => {
+test('apply failure restores earlier files even when restoring the failed path also fails', async (t) => {
   const root = await mkdtemp(resolve('.cache/quarterly-rollback-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
   await writeFile(join(root, 'first.json'), 'old');
   await writeFile(join(root, 'locked.json'), 'old');
   const originals = new Map([
@@ -453,4 +457,10 @@ test('apply failure restores earlier files even when restoring the failed path a
   await assert.rejects(applyStagedFiles(root, staged, originals, writer), /rollback attempted/);
   assert.equal(await readFile(join(root, 'first.json'), 'utf8'), 'old');
   assert.equal(await readFile(join(root, 'locked.json'), 'utf8'), 'old');
+});
+
+test('committed quarterly summary matches a fresh aggregation of the published records', async () => {
+  const records = JSON.parse(await readFile('public/data/quarterly-market-analysis.json', 'utf8'));
+  const expected = JSON.parse(await readFile('public/data/quarterly-market-summary.json', 'utf8'));
+  assert.deepEqual(marketSummary(records), expected);
 });
