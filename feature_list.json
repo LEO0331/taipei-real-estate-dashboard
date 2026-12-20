@@ -359,8 +359,18 @@
       "dependencies": [
         "feat-034"
       ],
+      "status": "complete",
+      "evidence": "Merged PR #27. Compared 48 targets and 102 precached paths with main. Release validation checked 106 required static inputs across 751 JSON files with four existing warnings. Node 22 passed static checks, 104 tests and the production build. Worker regeneration was idempotent."
+    },
+    {
+      "id": "feat-036",
+      "name": "Dashboard feature modules and isolated loading",
+      "description": "Extract view modules and shared charts, isolate data requests by active view and support retry without blocking unrelated views.",
+      "dependencies": [
+        "feat-035"
+      ],
       "status": "in_progress",
-      "evidence": "Compared 48 targets and 102 precached paths with main. Release validation checked 106 required static inputs across 751 JSON files with four existing warnings. Node 22 passed static checks, 104 tests and the production build. Worker regeneration was idempotent."
+      "evidence": "Local Node 24 passed 104 tests, static checks and production build. Browser regression coverage added for startup requests, invalid responses, retry and switching from a failed view. See PR checks."
     }
   ]
 }

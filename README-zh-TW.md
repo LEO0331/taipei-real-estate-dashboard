@@ -115,6 +115,8 @@ npm run test:browser:construction-permits
 
 請在 `src/utils/datasetRegistry.ts` 登錄各分頁及其使用的靜態 JSON。發布時會檢查 `precache` 與 `runtime` 兩類檔案，Service Worker 安裝時只會預先快取 `precache` 清單。修改清單後請執行 `npm run registry:sync`，並一併提交產生的 `public/sw.js`。資料涵蓋期間的判讀規則位於 `src/utils/datasetFreshness.ts`，路徑須先登錄。建築使用執照的分片檔仍依清單動態載入。
 
+請將新分頁放在 `src/features/`，讓主程式專注於導覽。使用 `withData` 搭配定義在元件外的載入函式，將取消訊號傳給每個請求。市場總覽只讀取摘要，重新進入分頁時可能再次載入資料。Service Worker 安裝時仍會另外預先快取已登錄的離線檔案。
+
 **Dashboard verification** 會在送往 `main` 的 PR 及合併佇列中執行，以唯讀權限查核已提交的資料，並測試本機正式版預覽，不會部署。首次通過後，請在 `main` 分支規則中將此檢查設為必要條件。工作流程本身不會阻擋合併。
 
 發布前，先對已提交且已核准的快照重跑測試與都市更新來源稽核，接著執行 `npm run release:verify`，最後建置。驗證會產生不納入版本控制的 `public/release-manifest.json`，記錄程式提交 SHA 與實際資料雜湊；缺少必要產出時會失敗。下載及匯入須在審查分支另外執行；處理時間不代表來源資料已更新。

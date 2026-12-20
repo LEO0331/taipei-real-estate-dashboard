@@ -1,5 +1,17 @@
 module.exports = {
   forbidden: [
+    {
+      name: 'features-no-app-shell',
+      severity: 'error',
+      from: { path: '^src/features/' },
+      to: { path: '^src/(App|main)\\.tsx$' },
+    },
+    {
+      name: 'shared-code-no-feature-imports',
+      severity: 'error',
+      from: { path: '^src/(utils/|types/|models\\.ts$|dashboard\\.ts$)' },
+      to: { path: '^src/features/' },
+    },
     { name: 'no-unresolved', severity: 'error', from: {}, to: { couldNotResolve: true } },
     { name: 'no-cycles', severity: 'error', from: {}, to: { circular: true } },
     {

@@ -2,8 +2,16 @@
 
 ## Current State
 
-**Last Updated:** 2026-12-19 Asia/Taipei
-**Active Feature:** feat-035 — Typed dashboard dataset registry (in review).
+**Last Updated:** 2026-12-20 Asia/Taipei
+**Active Feature:** feat-036 — Dashboard feature modules and isolated loading (in review).
+**Branch:** `codex/pr5-dashboard-modules` from `46e6e95`.
+
+Extracted 26 views, navigation, shared presentation and request handling under src/features. The overview now loads only its summary. Reopening a view can refetch its data. Public land preserves its first-visit and retry behavior. Existing worker precaching and published data are unchanged. Row and summary checks validate the outer JSON shape only.
+
+Local Node 24 passed 104 tests, TypeScript, the production build and static checks over 225 modules. Checked 42 loader inputs against the committed JSON. See PR Actions for Node 22 and Chromium checks, including retry and failure isolation in both languages.
+
+## Previous work (PR #27, merged)
+**Feature:** feat-035 — Typed dashboard dataset registry.
 **Branch:** `codex/pr4-dataset-registry` from `0a24940`.
 
 The registry in src/utils/datasetRegistry.ts owns navigation, static release requirements and offline policy. Run npm run registry:sync after changing the install list. The service worker remains standalone. Existing lazy components can still construct URLs locally, so review their inputs when adding a view. Dynamic permit chunks continue to use the manifest.
