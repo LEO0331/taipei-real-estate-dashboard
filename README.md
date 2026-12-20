@@ -116,6 +116,8 @@ Run `npm run check:static` to check ESLint, Prettier, import boundaries and unus
 
 Register each tab and its static JSON inputs in `src/utils/datasetRegistry.ts`. Release checks require both `precache` and `runtime` files. Only `precache` files are installed by the service worker. Run `npm run registry:sync` after changing that list and commit the resulting `public/sw.js`. Coverage rules in `src/utils/datasetFreshness.ts` use registered paths. Dynamic building permit chunks remain manifest-driven.
 
+Keep the app shell focused on navigation. Place new views in `src/features/` and use `withData` with a stable loader for view-specific JSON. Pass the supplied abort signal to each request. The overview requests only its summary. Revisiting a view can reload its files. Service worker installation still precaches the registered offline assets separately.
+
 The **Dashboard verification** check runs on PRs targeting `main` and merge groups with read-only access. It validates committed inputs and tests the local production preview without deploying. After the first successful run, require this check in the branch rules for `main`. Workflow YAML alone does not block merges.
 
 For a release, test and audit the committed approved snapshot, then run `npm run release:verify` before building. This generates the ignored `public/release-manifest.json` with the code SHA and actual data hashes. Missing required data fails validation. Data acquisition and import happen separately on a review branch; processing time does not establish source freshness.

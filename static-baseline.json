@@ -113,7 +113,6 @@
     "scripts/urbanRenewalSources.test.ts: 17dcf8d2ea7474731b14ed2a9cbb8beaca8c7e8d8a2158d593a090d228284b3d",
     "scripts/verifyCivicExplorer.mjs: 049c529f59d8d19f80be9217b5f7cfe3e944738dc7820d3bb72a8dbbce3bbb75",
     "scripts/verifyClosure.mjs: 94951fa57f6e3a3fe57142d4cdfaf367ad2a97814d35ead2b0c0bb1a6f37a331",
-    "scripts/verifyConstructionPermits.mjs: 0ab40a832076e9ee2d21d7dd4c25bd454e490af99c9c7d51c7230172e21ee69c",
     "scripts/verifyDirectoryStates.mjs: 85ae3d5524a983cdccf94e50f2cf017adc52fbea3b85f2360db4f626daeb458b",
     "src/ActiveRentalHousingServiceProviders.tsx: c8fff29fb1b719af6e3277e5a3aac43654037b7524411822f4fd055929729e6e",
     "src/AnnouncedLandExpropriationRegistry.tsx: a2c5f383e430003bc7cf0db66961445e9eecc6c74b0405c9a7641e9694cac77d",

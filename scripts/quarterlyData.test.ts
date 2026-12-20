@@ -426,8 +426,8 @@ test('deployment uses committed data and freshness/market charts consume dynamic
   const deploy = await readFile('.github/workflows/deploy.yml', 'utf8');
   assert.doesNotMatch(deploy, /npm run data:(fetch|convert)/);
   assert.match(deploy, /npm run release:verify/);
-  const app = await readFile('src/App.tsx', 'utf8');
-  assert.match(app, /latestMarketRows\(data.quarterly\)/);
+  const analysis = await readFile('src/features/QuarterlyAnalysis.tsx', 'utf8');
+  assert.match(analysis, /latestMarketRows\(data.quarterly\)/);
   const quarterly = freshnessEntries.find((entry) => entry.path === 'quarterly-market-summary.json');
   assert.ok(quarterly);
   assert.equal(quarterly.coverage({ latestQuarter: '2026-Q2' }), '2026-Q2');
