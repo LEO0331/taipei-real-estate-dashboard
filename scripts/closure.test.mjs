@@ -42,19 +42,15 @@ test('published notices preserve every locked installed runtime license text plu
   const victory = inventory.find(item => item.name === 'victory-vendor');
   assert.ok(victory.licenses.length >= 14);
   assert.ok(victory.licenses.some(item => item.url?.includes('/v37.3.6/LICENSE.txt')));
-  // The checked-in baseline must retain every reviewed notice verbatim.
-  // Clean installs can expose additional packaged notices (e.g. on a
-  // case-sensitive filesystem); prebuild publishes the complete inventory.
-  const baseline = await readFile('public/THIRD_PARTY_NOTICES.txt', 'utf8');
+  // Validate the current locked graph, not a historical generated snapshot.
+  // Dependency upgrades legitimately replace versions and license texts.
   const separator = '\n\n' + '='.repeat(78) + '\n';
-  const [baselineHeader, ...baselineNotices] = baseline.trimEnd().split(separator);
-  const [generatedHeader, ...generatedNotices] = text.trimEnd().split(separator);
-  assert.equal(generatedHeader, baselineHeader);
-  assert.ok(baselineNotices.length > 0);
-  const generatedSections = new Set(generatedNotices.map(section => section.trimEnd()));
-  for (const section of baselineNotices) {
-    assert.ok(generatedSections.has(section.trimEnd()), `Reviewed notice changed or missing: ${section.split('\n')[0]}`);
-  }
+  const [, ...generatedNotices] = text.trimEnd().split(separator);
+  const expectedSections = inventory.flatMap(entry => entry.licenses.map(file =>
+    `${entry.name}@${entry.version}\nInstalled path: ${entry.path}\nPackage license metadata: ${JSON.stringify(entry.license)}\nSource: ${file.source}${file.url ? `\nPublisher source: ${file.url}` : ''}\nSource SHA256: ${file.sha256}\n${'-'.repeat(78)}\n${file.text}`.trimEnd()
+  ));
+  assert.deepEqual(generatedNotices.map(section => section.trimEnd()), expectedSections);
+  assert.equal(new Set(inventory.flatMap(entry => entry.licenses.map(file => file.source))).size, expectedSections.length);
   assert.equal(generatedNotices.length, inventory.reduce((n, item) => n + item.licenses.length, 0));
   assert.equal((await buildThirdPartyNotices()).text, text);
 });
